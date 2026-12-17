@@ -1,0 +1,8 @@
+[
+ {"id":"T01","title":"Wi-Fi tidak ditemukan","answers":{"F01":"Y","F02":"N"},"expected":["K01"],"status":"diagnosed","sources":["S01","S02"],"reason":"Jaringan tujuan tidak terlihat, sehingga ketersediaan dan jangkauan perlu diperiksa."},
+ {"id":"T02","title":"Kata sandi tidak sesuai","answers":{"F01":"Y","F02":"Y","F05":"N","F06":"Y"},"expected":["K02"],"status":"diagnosed","sources":["S01","S02"],"reason":"Jaringan tersedia tetapi proses menyambung gagal dan pesan kredensial muncul."},
+ {"id":"T03","title":"Sinyal lemah","answers":{"F08":"Y","F10":"Y"},"expected":["K03"],"status":"diagnosed","sources":["S03","S04"],"reason":"Sinyal lemah disertai gangguan berulang mendukung pemeriksaan jangkauan."},
+ {"id":"T04","title":"Gangguan pada laptop","answers":{"F05":"Y","F11":"N","F12":"Y","F14":"N"},"expected":["K04"],"status":"diagnosed","sources":["S01","S06"],"reason":"Perangkat pembanding berfungsi pada jaringan yang sama; fokus pemeriksaan pada laptop atau aplikasi."},
+ {"id":"T05","title":"Gangguan jaringan bersama","answers":{"F05":"Y","F11":"N","F12":"N","F14":"N","F15":"N"},"expected":["K05"],"status":"diagnosed","sources":["S01","S05","S06"],"reason":"Akses pada perangkat pembanding juga gagal dan browser lain tidak membantu; periksa jaringan bersama."},
+ {"id":"T06","title":"Bukti belum mencukupi","answers":{"F05":"Y","F11":"N","F14":"N","F12":"U","F15":"U","F13":"U"},"expected":[],"status":"partial","sources":["S01","S06"],"reason":"Akses gagal tetapi bukti pembanding belum tersedia; hanya I04 dapat disimpulkan."}
+]

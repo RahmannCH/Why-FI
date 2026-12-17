@@ -1,0 +1,67 @@
+[
+  {
+    "id": "I01",
+    "name": "Jaringan tujuan tidak terdeteksi",
+    "kind": "intermediate"
+  },
+  {
+    "id": "I02",
+    "name": "Sambungan Wi-Fi gagal",
+    "kind": "intermediate"
+  },
+  {
+    "id": "I03",
+    "name": "Indikasi gangguan kualitas sinyal",
+    "kind": "intermediate"
+  },
+  {
+    "id": "I04",
+    "name": "Wi-Fi tersambung tetapi akses situs gagal",
+    "kind": "intermediate"
+  },
+  {
+    "id": "K01",
+    "name": "Ketersediaan Wi-Fi perlu diperiksa",
+    "kind": "final",
+    "advice": [
+      "Periksa apakah Wi-Fi aktif dan mode pesawat tidak menghalangi koneksi.",
+      "Pastikan router menyala dan jaringan berada dalam jangkauan. Jika jaringan lain pun tidak terlihat, periksa pengaturan Wi-Fi laptop."
+    ]
+  },
+  {
+    "id": "K02",
+    "name": "Sambungan atau akses masuk bermasalah",
+    "kind": "final",
+    "advice": [
+      "Periksa jaringan tujuan dan pesan kesalahan saat menyambung.",
+      "Coba sambungkan ulang sesuai petunjuk pemilik jaringan. Jika ada halaman login, gunakan halaman resmi."
+    ]
+  },
+  {
+    "id": "K03",
+    "name": "Indikasi gangguan kualitas sinyal",
+    "kind": "final",
+    "advice": [
+      "Coba gunakan laptop lebih dekat dengan router.",
+      "Kurangi penghalang dan ulangi pemeriksaan. Sinyal lemah belum membuktikan router rusak."
+    ]
+  },
+  {
+    "id": "K04",
+    "name": "Indikasi gangguan perangkat atau aplikasi",
+    "kind": "final",
+    "advice": [
+      "Coba sambungkan ulang Wi-Fi atau mulai ulang laptop.",
+      "Jika gangguan hanya terjadi pada browser, fokus pada browser tersebut. Gunakan pemecah masalah Windows jika masih bermasalah."
+    ]
+  },
+  {
+    "id": "K05",
+    "name": "Indikasi gangguan jaringan bersama",
+    "kind": "final",
+    "advice": [
+      "Periksa apakah router menyala dan apakah gangguan juga dialami perangkat lain.",
+      "Hubungi pemilik jaringan atau penyedia internet jika gangguan berlanjut. Mulai ulang router hanya jika berwenang; penyebab ISP belum pasti."
+    ]
+  }
+]

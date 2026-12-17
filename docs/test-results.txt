@@ -1,0 +1,15 @@
+test_all_rules (test_engine.EngineTests.test_all_rules) ... ok
+test_contradictions (test_engine.EngineTests.test_contradictions) ... ok
+test_generic_engine (test_engine.EngineTests.test_generic_engine) ... ok
+test_knowledge_schema (test_engine.EngineTests.test_knowledge_schema) ... ok
+test_order_invariance_and_fresh_memory (test_engine.EngineTests.test_order_invariance_and_fresh_memory) ... ok
+test_question_flow (test_engine.EngineTests.test_question_flow) ... ok
+test_six_cases (test_engine.EngineTests.test_six_cases) ... ok
+test_specificity_and_duplicate_support (test_engine.EngineTests.test_specificity_and_duplicate_support) ... ok
+test_trace_and_proof (test_engine.EngineTests.test_trace_and_proof) ... ok
+test_unknown_and_empty (test_engine.EngineTests.test_unknown_and_empty) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.004s
+
+OK

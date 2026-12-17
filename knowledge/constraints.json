@@ -1,0 +1,145 @@
+[
+  {
+    "premises": [
+      {
+        "fact": "F01",
+        "value": "N"
+      },
+      {
+        "fact": "F02",
+        "value": "Y"
+      }
+    ],
+    "message": "Wi-Fi tidak dapat diaktifkan, tetapi jaringan tujuan terlihat. Periksa kembali kondisi Wi-Fi."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F01",
+        "value": "N"
+      },
+      {
+        "fact": "F05",
+        "value": "Y"
+      }
+    ],
+    "message": "Wi-Fi tidak dapat diaktifkan, tetapi laptop dinyatakan tersambung."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "N"
+      },
+      {
+        "fact": "F05",
+        "value": "Y"
+      }
+    ],
+    "message": "Jaringan tujuan tidak terlihat tetapi laptop dinyatakan tersambung. Rancangan mengasumsikan jaringan terlihat."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F05",
+        "value": "Y"
+      },
+      {
+        "fact": "F06",
+        "value": "Y"
+      }
+    ],
+    "message": "Koneksi berhasil tetapi pesan kata sandi salah dilaporkan untuk percobaan yang sama."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F05",
+        "value": "N"
+      },
+      {
+        "fact": "F11",
+        "value": "Y"
+      }
+    ],
+    "message": "Laptop tidak tersambung, tetapi akses situs lewat Wi-Fi tujuan berhasil."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F05",
+        "value": "N"
+      },
+      {
+        "fact": "F11",
+        "value": "N"
+      }
+    ],
+    "message": "Pemeriksaan akses internet memerlukan laptop yang telah tersambung."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F11",
+        "value": "Y"
+      },
+      {
+        "fact": "F15",
+        "value": "Y"
+      }
+    ],
+    "message": "Browser pembanding hanya diperiksa ketika kedua situs gagal pada browser awal."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F11",
+        "value": "Y"
+      },
+      {
+        "fact": "F15",
+        "value": "N"
+      }
+    ],
+    "message": "Browser pembanding hanya diperiksa ketika kedua situs gagal pada browser awal."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F11",
+        "value": "Y"
+      },
+      {
+        "fact": "F14",
+        "value": "Y"
+      }
+    ],
+    "message": "Akses kedua situs berhasil tetapi login jaringan dinyatakan belum selesai."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "N"
+      },
+      {
+        "fact": "F08",
+        "value": "Y"
+      }
+    ],
+    "message": "Sinyal jaringan tujuan tidak bisa diperiksa jika jaringan tidak terlihat."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "N"
+      },
+      {
+        "fact": "F08",
+        "value": "N"
+      }
+    ],
+    "message": "Sinyal jaringan tujuan tidak bisa diperiksa jika jaringan tidak terlihat."
+  }
+]

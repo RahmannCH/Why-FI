@@ -1,0 +1,184 @@
+[
+  {
+    "id": "T01",
+    "title": "Wi-Fi tidak ditemukan",
+    "answers": {
+      "F01": "Y",
+      "F02": "N"
+    },
+    "expected": [
+      "K01"
+    ],
+    "status": "diagnosed",
+    "sources": [
+      "S01",
+      "S02"
+    ],
+    "reason": "Jaringan tujuan tidak terlihat, sehingga ketersediaan dan jangkauan perlu diperiksa.",
+    "actual": [
+      "K01"
+    ],
+    "actual_status": "diagnosed",
+    "findings": [
+      "I01"
+    ],
+    "trace": [
+      "R02",
+      "R03"
+    ],
+    "pass": true
+  },
+  {
+    "id": "T02",
+    "title": "Kata sandi tidak sesuai",
+    "answers": {
+      "F01": "Y",
+      "F02": "Y",
+      "F05": "N",
+      "F06": "Y"
+    },
+    "expected": [
+      "K02"
+    ],
+    "status": "diagnosed",
+    "sources": [
+      "S01",
+      "S02"
+    ],
+    "reason": "Jaringan tersedia tetapi proses menyambung gagal dan pesan kredensial muncul.",
+    "actual": [
+      "K02"
+    ],
+    "actual_status": "diagnosed",
+    "findings": [
+      "I02"
+    ],
+    "trace": [
+      "R05",
+      "R07",
+      "R06"
+    ],
+    "pass": true
+  },
+  {
+    "id": "T03",
+    "title": "Sinyal lemah",
+    "answers": {
+      "F08": "Y",
+      "F10": "Y"
+    },
+    "expected": [
+      "K03"
+    ],
+    "status": "diagnosed",
+    "sources": [
+      "S03",
+      "S04"
+    ],
+    "reason": "Sinyal lemah disertai gangguan berulang mendukung pemeriksaan jangkauan.",
+    "actual": [
+      "K03"
+    ],
+    "actual_status": "diagnosed",
+    "findings": [
+      "I03"
+    ],
+    "trace": [
+      "R10",
+      "R11"
+    ],
+    "pass": true
+  },
+  {
+    "id": "T04",
+    "title": "Gangguan pada laptop",
+    "answers": {
+      "F05": "Y",
+      "F11": "N",
+      "F12": "Y",
+      "F14": "N"
+    },
+    "expected": [
+      "K04"
+    ],
+    "status": "diagnosed",
+    "sources": [
+      "S01",
+      "S06"
+    ],
+    "reason": "Perangkat pembanding berfungsi pada jaringan yang sama; fokus pemeriksaan pada laptop atau aplikasi.",
+    "actual": [
+      "K04"
+    ],
+    "actual_status": "diagnosed",
+    "findings": [
+      "I04"
+    ],
+    "trace": [
+      "R12",
+      "R15"
+    ],
+    "pass": true
+  },
+  {
+    "id": "T05",
+    "title": "Gangguan jaringan bersama",
+    "answers": {
+      "F05": "Y",
+      "F11": "N",
+      "F12": "N",
+      "F14": "N",
+      "F15": "N"
+    },
+    "expected": [
+      "K05"
+    ],
+    "status": "diagnosed",
+    "sources": [
+      "S01",
+      "S05",
+      "S06"
+    ],
+    "reason": "Akses pada perangkat pembanding juga gagal dan browser lain tidak membantu; periksa jaringan bersama.",
+    "actual": [
+      "K05"
+    ],
+    "actual_status": "diagnosed",
+    "findings": [
+      "I04"
+    ],
+    "trace": [
+      "R12",
+      "R16"
+    ],
+    "pass": true
+  },
+  {
+    "id": "T06",
+    "title": "Bukti belum mencukupi",
+    "answers": {
+      "F05": "Y",
+      "F11": "N",
+      "F14": "N",
+      "F12": "U",
+      "F15": "U",
+      "F13": "U"
+    },
+    "expected": [],
+    "status": "partial",
+    "sources": [
+      "S01",
+      "S06"
+    ],
+    "reason": "Akses gagal tetapi bukti pembanding belum tersedia; hanya I04 dapat disimpulkan.",
+    "actual": [],
+    "actual_status": "partial",
+    "findings": [
+      "I04"
+    ],
+    "trace": [
+      "R12"
+    ],
+    "pass": true
+  }
+]

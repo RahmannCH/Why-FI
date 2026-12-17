@@ -1,0 +1,357 @@
+[
+  {
+    "id": "R01",
+    "premises": [
+      {
+        "fact": "F01",
+        "value": "N"
+      }
+    ],
+    "conclusion": "K01",
+    "sources": [
+      "S01"
+    ],
+    "reason": "Wi-Fi yang tidak bisa diaktifkan mengarahkan pemeriksaan pada kesiapan perangkat.",
+    "advice": ""
+  },
+  {
+    "id": "R02",
+    "premises": [
+      {
+        "fact": "F01",
+        "value": "Y"
+      },
+      {
+        "fact": "F02",
+        "value": "N"
+      }
+    ],
+    "conclusion": "I01",
+    "sources": [
+      "S01",
+      "S02"
+    ],
+    "reason": "Wi-Fi dapat diaktifkan, tetapi jaringan tujuan tidak terlihat.",
+    "advice": ""
+  },
+  {
+    "id": "R03",
+    "premises": [
+      {
+        "fact": "I01",
+        "value": "Y"
+      }
+    ],
+    "conclusion": "K01",
+    "sources": [
+      "S01"
+    ],
+    "reason": "Jaringan yang tidak terlihat perlu diperiksa ketersediaan dan jangkauannya.",
+    "advice": ""
+  },
+  {
+    "id": "R04",
+    "premises": [
+      {
+        "fact": "I01",
+        "value": "Y"
+      },
+      {
+        "fact": "F03",
+        "value": "Y"
+      },
+      {
+        "fact": "F04",
+        "value": "N"
+      }
+    ],
+    "conclusion": "K04",
+    "sources": [
+      "S01",
+      "S06"
+    ],
+    "reason": "Perangkat pembanding melihat jaringan, sedangkan laptop tidak melihat jaringan lain. Pemeriksaan laptop relevan.",
+    "advice": "Periksa adaptor Wi-Fi dan pengaturan laptop; ini bukan bukti kerusakan fisik."
+  },
+  {
+    "id": "R05",
+    "premises": [
+      {
+        "fact": "F01",
+        "value": "Y"
+      },
+      {
+        "fact": "F02",
+        "value": "Y"
+      },
+      {
+        "fact": "F05",
+        "value": "N"
+      }
+    ],
+    "conclusion": "I02",
+    "sources": [
+      "S01",
+      "S02"
+    ],
+    "reason": "Jaringan terlihat tetapi sambungan gagal.",
+    "advice": ""
+  },
+  {
+    "id": "R06",
+    "premises": [
+      {
+        "fact": "I02",
+        "value": "Y"
+      }
+    ],
+    "conclusion": "K02",
+    "sources": [
+      "S01"
+    ],
+    "reason": "Sambungan gagal merupakan alasan untuk memeriksa proses penyambungan.",
+    "advice": ""
+  },
+  {
+    "id": "R07",
+    "premises": [
+      {
+        "fact": "I02",
+        "value": "Y"
+      },
+      {
+        "fact": "F06",
+        "value": "Y"
+      }
+    ],
+    "conclusion": "K02",
+    "sources": [
+      "S01",
+      "S02"
+    ],
+    "reason": "Pesan kata sandi salah memberi bukti tambahan tentang kendala autentikasi.",
+    "advice": "Periksa kata sandi bersama pemilik jaringan; jangan membagikannya ke Why-FI."
+  },
+  {
+    "id": "R08",
+    "premises": [
+      {
+        "fact": "I02",
+        "value": "Y"
+      },
+      {
+        "fact": "F07",
+        "value": "Y"
+      },
+      {
+        "fact": "F06",
+        "value": "N"
+      }
+    ],
+    "conclusion": "K04",
+    "sources": [
+      "S01",
+      "S06"
+    ],
+    "reason": "Perangkat lain dapat menyambung, sementara laptop gagal tanpa pesan kata sandi salah. Pemeriksaan laptop masuk akal.",
+    "advice": "Periksa profil jaringan laptop. Perbedaan pengaturan atau izin jaringan masih mungkin."
+  },
+  {
+    "id": "R09",
+    "premises": [
+      {
+        "fact": "F08",
+        "value": "Y"
+      },
+      {
+        "fact": "F09",
+        "value": "Y"
+      }
+    ],
+    "conclusion": "I03",
+    "sources": [
+      "S03"
+    ],
+    "reason": "Sinyal rendah disertai perbaikan saat mendekati router mendukung dugaan gangguan jangkauan.",
+    "advice": ""
+  },
+  {
+    "id": "R10",
+    "premises": [
+      {
+        "fact": "F08",
+        "value": "Y"
+      },
+      {
+        "fact": "F10",
+        "value": "Y"
+      }
+    ],
+    "conclusion": "I03",
+    "sources": [
+      "S03",
+      "S04"
+    ],
+    "reason": "Sinyal rendah bersamaan dengan gangguan berulang mendukung pemeriksaan kualitas sinyal.",
+    "advice": ""
+  },
+  {
+    "id": "R11",
+    "premises": [
+      {
+        "fact": "I03",
+        "value": "Y"
+      }
+    ],
+    "conclusion": "K03",
+    "sources": [
+      "S03"
+    ],
+    "reason": "Temuan kualitas sinyal mengarah pada pemeriksaan jarak dan penghalang.",
+    "advice": ""
+  },
+  {
+    "id": "R12",
+    "premises": [
+      {
+        "fact": "F05",
+        "value": "Y"
+      },
+      {
+        "fact": "F11",
+        "value": "N"
+      }
+    ],
+    "conclusion": "I04",
+    "sources": [
+      "S01",
+      "S05"
+    ],
+    "reason": "Sambungan Wi-Fi berhasil tetapi kedua situs gagal dibuka.",
+    "advice": ""
+  },
+  {
+    "id": "R13",
+    "premises": [
+      {
+        "fact": "I04",
+        "value": "Y"
+      },
+      {
+        "fact": "F14",
+        "value": "Y"
+      }
+    ],
+    "conclusion": "K02",
+    "sources": [
+      "S05"
+    ],
+    "reason": "Halaman login belum diselesaikan dapat membatasi akses internet.",
+    "advice": "Selesaikan login melalui halaman resmi jaringan jika berwenang, lalu periksa ulang."
+  },
+  {
+    "id": "R14",
+    "premises": [
+      {
+        "fact": "I04",
+        "value": "Y"
+      },
+      {
+        "fact": "F14",
+        "value": "N"
+      },
+      {
+        "fact": "F15",
+        "value": "Y"
+      }
+    ],
+    "conclusion": "K04",
+    "sources": [
+      "S05"
+    ],
+    "reason": "Situs berfungsi di browser lain sehingga pemeriksaan browser awal lebih relevan.",
+    "advice": "Coba mulai ulang browser atau periksa ekstensi. Tidak perlu mereset router hanya karena browser bermasalah."
+  },
+  {
+    "id": "R15",
+    "premises": [
+      {
+        "fact": "I04",
+        "value": "Y"
+      },
+      {
+        "fact": "F14",
+        "value": "N"
+      },
+      {
+        "fact": "F12",
+        "value": "Y"
+      }
+    ],
+    "conclusion": "K04",
+    "sources": [
+      "S01",
+      "S06"
+    ],
+    "reason": "Perangkat lain dapat membuka situs pada jaringan yang sama, sehingga pemeriksaan laptop atau aplikasi relevan.",
+    "advice": ""
+  },
+  {
+    "id": "R16",
+    "premises": [
+      {
+        "fact": "I04",
+        "value": "Y"
+      },
+      {
+        "fact": "F14",
+        "value": "N"
+      },
+      {
+        "fact": "F12",
+        "value": "N"
+      },
+      {
+        "fact": "F15",
+        "value": "N"
+      }
+    ],
+    "conclusion": "K05",
+    "sources": [
+      "S01",
+      "S05",
+      "S06"
+    ],
+    "reason": "Kegagalan pada perangkat pembanding serta browser alternatif mendukung dugaan gangguan akses bersama.",
+    "advice": ""
+  },
+  {
+    "id": "R17",
+    "premises": [
+      {
+        "fact": "I04",
+        "value": "Y"
+      },
+      {
+        "fact": "F14",
+        "value": "N"
+      },
+      {
+        "fact": "F13",
+        "value": "N"
+      },
+      {
+        "fact": "F15",
+        "value": "N"
+      }
+    ],
+    "conclusion": "K04",
+    "sources": [
+      "S01",
+      "S05",
+      "S06"
+    ],
+    "reason": "Laptop juga gagal pada jaringan alternatif yang berfungsi dan browser lain, sehingga gangguan pada laptop patut diperiksa.",
+    "advice": ""
+  }
+]

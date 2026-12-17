@@ -1,0 +1,201 @@
+[
+  {
+    "id": "F01",
+    "name": "Kesiapan Wi-Fi",
+    "question": "Apakah fitur Wi-Fi di laptop bisa diaktifkan?",
+    "help": "Buka Pengaturan > Jaringan & internet > Wi-Fi. Coba aktifkan Wi-Fi.",
+    "why": "Memastikan perangkat dapat memulai koneksi.",
+    "when": [],
+    "group": "Perangkat"
+  },
+  {
+    "id": "F02",
+    "name": "Deteksi jaringan",
+    "question": "Apakah nama Wi-Fi tujuan muncul di daftar jaringan?",
+    "help": "Klik ikon jaringan dan cari nama Wi-Fi yang ingin digunakan.",
+    "why": "Membedakan jaringan yang tidak terlihat dari kegagalan menyambung.",
+    "when": [
+      [
+        "F01:Y|U"
+      ]
+    ],
+    "group": "Perangkat"
+  },
+  {
+    "id": "F03",
+    "name": "Deteksi pembanding",
+    "question": "Apakah nama Wi-Fi tujuan terlihat pada perangkat lain di lokasi yang sama?",
+    "help": "Gunakan HP atau laptop lain di posisi yang sama. Tidak perlu menyambung.",
+    "why": "Membandingkan kemampuan perangkat mendeteksi jaringan.",
+    "when": [
+      [
+        "F02:N"
+      ]
+    ],
+    "group": "Perangkat"
+  },
+  {
+    "id": "F04",
+    "name": "Deteksi jaringan lain",
+    "question": "Apakah laptop masih bisa menemukan nama Wi-Fi lain?",
+    "help": "Lihat daftar jaringan atau nyalakan hotspot milik sendiri sebagai pembanding.",
+    "why": "Membedakan masalah pada semua jaringan dan satu jaringan tertentu.",
+    "when": [
+      [
+        "F02:N"
+      ]
+    ],
+    "group": "Perangkat"
+  },
+  {
+    "id": "F05",
+    "name": "Sambungan Wi-Fi",
+    "question": "Apakah laptop berhasil tersambung ke Wi-Fi tujuan?",
+    "help": "Pilih jaringan tujuan dan lihat apakah statusnya tersambung.",
+    "why": "Menentukan apakah pemeriksaan akses internet dapat dilanjutkan.",
+    "when": [
+      [
+        "F02:Y|U",
+        "F01:Y|U"
+      ]
+    ],
+    "group": "Sambungan"
+  },
+  {
+    "id": "F06",
+    "name": "Pesan kata sandi",
+    "question": "Apakah muncul pesan bahwa kata sandi Wi-Fi tidak sesuai?",
+    "help": "Perhatikan pesan saat mencoba menyambung. Jangan masukkan kata sandi ke Why-FI.",
+    "why": "Membedakan kegagalan autentikasi dari gangguan sambungan umum.",
+    "when": [
+      [
+        "F05:N"
+      ]
+    ],
+    "group": "Sambungan"
+  },
+  {
+    "id": "F07",
+    "name": "Sambungan pembanding",
+    "question": "Apakah perangkat lain berhasil tersambung ke Wi-Fi yang sama?",
+    "help": "Coba sambungkan perangkat lain dengan izin pemilik jaringan.",
+    "why": "Membedakan masalah satu perangkat dari masalah jaringan.",
+    "when": [
+      [
+        "F05:N"
+      ]
+    ],
+    "group": "Sambungan"
+  },
+  {
+    "id": "F08",
+    "name": "Kekuatan sinyal",
+    "question": "Apakah indikator sinyal Wi-Fi tujuan terlihat lemah?",
+    "help": "Lihat jumlah garis pada ikon jaringan tujuan. Nilai rendah bersifat perkiraan.",
+    "why": "Mencari indikasi kualitas jangkauan yang buruk.",
+    "when": [
+      [
+        "F02:Y",
+        "F01:Y|U"
+      ]
+    ],
+    "group": "Kualitas"
+  },
+  {
+    "id": "F09",
+    "name": "Pengaruh jarak",
+    "question": "Apakah koneksi membaik setelah laptop didekatkan ke router?",
+    "help": "Jika memungkinkan, pindah lebih dekat lalu ulangi pemeriksaan yang sama.",
+    "why": "Melihat apakah perubahan jarak berpengaruh pada gangguan.",
+    "when": [
+      [
+        "F08:Y"
+      ]
+    ],
+    "group": "Kualitas"
+  },
+  {
+    "id": "F10",
+    "name": "Kestabilan",
+    "question": "Apakah koneksi sering melambat atau terputus saat digunakan?",
+    "help": "Ingat kondisi sebelum pemeriksaan; pilih Ya jika gangguan berulang.",
+    "why": "Menghubungkan sinyal lemah dengan gangguan penggunaan nyata.",
+    "when": [
+      [
+        "F08:Y",
+        "F05:Y"
+      ]
+    ],
+    "group": "Kualitas"
+  },
+  {
+    "id": "F11",
+    "name": "Akses situs",
+    "question": "Apakah laptop dapat membuka dua situs berbeda melalui Wi-Fi tujuan?",
+    "help": "Gunakan dua situs yang biasanya berfungsi, bukan halaman Why-FI lokal. Pastikan Ethernet atau hotspot lain tidak digunakan. Jika hanya satu situs gagal, pilih tidak dapat memastikan.",
+    "why": "Membedakan sambungan Wi-Fi dengan akses internet.",
+    "when": [
+      [
+        "F05:Y"
+      ]
+    ],
+    "group": "Internet"
+  },
+  {
+    "id": "F12",
+    "name": "Akses pembanding",
+    "question": "Apakah perangkat lain bisa membuka kedua situs tersebut melalui Wi-Fi yang sama?",
+    "help": "Gunakan perangkat lain yang sudah terhubung. Matikan data seluler. Jika hasil campuran, pilih tidak dapat memastikan.",
+    "why": "Menentukan apakah masalah juga dialami perangkat lain.",
+    "when": [
+      [
+        "F11:N",
+        "F14:N|U"
+      ]
+    ],
+    "group": "Internet"
+  },
+  {
+    "id": "F13",
+    "name": "Jaringan alternatif",
+    "question": "Apakah laptop bisa membuka kedua situs melalui Wi-Fi atau hotspot lain yang diketahui berfungsi?",
+    "help": "Jika ada jaringan alternatif yang diizinkan, coba kedua situs. Jangan gunakan jaringan yang belum diketahui berfungsi.",
+    "why": "Memeriksa apakah gangguan mengikuti laptop pada jaringan lain.",
+    "when": [
+      [
+        "F11:N",
+        "F14:N|U",
+        "F15:N|U",
+        "F12:N|U"
+      ]
+    ],
+    "group": "Internet"
+  },
+  {
+    "id": "F14",
+    "name": "Login jaringan",
+    "question": "Apakah muncul halaman login jaringan yang belum diselesaikan?",
+    "help": "Perhatikan pemberitahuan masuk ke jaringan atau halaman resmi login. Jika ragu, pilih tidak dapat memastikan.",
+    "why": "Membedakan kebutuhan login jaringan dari masalah perangkat atau router.",
+    "when": [
+      [
+        "F11:N"
+      ]
+    ],
+    "group": "Internet"
+  },
+  {
+    "id": "F15",
+    "name": "Browser pembanding",
+    "question": "Apakah kedua situs yang gagal bisa dibuka dengan browser lain pada laptop yang sama?",
+    "help": "Gunakan browser lain yang sudah terpasang, dengan jaringan yang sama. Jika hasil campuran, pilih tidak dapat memastikan.",
+    "why": "Memeriksa apakah gangguan mungkin terbatas pada browser awal.",
+    "when": [
+      [
+        "F11:N",
+        "F14:N|U"
+      ]
+    ],
+    "group": "Internet"
+  }
+]
