@@ -25,7 +25,9 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        path = self.path.split("?")[0]
+        from urllib.parse import urlparse, parse_qs
+        parsed = urlparse(self.path)
+        path = parse_qs(parsed.query).get("route", [parsed.path])[0]
         if path.startswith("/api/knowledge"):
             return self._json(200, {**KB, "cases": CASES})
         assets = {"/": "index.html", "/style.css": "style.css", "/app.js": "app.js", "/favicon.svg": "favicon.svg"}
