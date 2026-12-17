@@ -70,3 +70,7 @@ Repo ini dapat dideploy sebagai proyek Vercel Python. `vercel.json` mengarahkan 
 ## Pembaruan v1.3.1
 
 Rincian hasil terbuka secara default, kode I01 diperjelas, timeline riwayat input ditampilkan, dan cetak PDF memuat laporan lengkap step by step. Lihat `docs/CHANGELOG_V1.3.1.md`.
+
+## Pembaruan v1.3.2
+
+Tombol Cetak / simpan PDF lengkap pada halaman hasil normal kini hanya muncul satu kali, di baris aksi bawah bersama Periksa / ubah jawaban, Pemeriksaan baru, dan Ekspor ringkasan JSON. Duplikat pada kartu Perjalanan pemeriksaan dihapus. Isi laporan PDF lengkap tidak berubah. Lihat `docs/CHANGELOG_V1.3.2.md`.

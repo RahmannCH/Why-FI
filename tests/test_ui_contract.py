@@ -22,6 +22,12 @@ class UiContractTest(unittest.TestCase):
   self.assertIn('@page{size:A4',CSS)
   self.assertIn('counter(page)',CSS)
   self.assertIn('.print-report{display:block}',CSS)
+ def test_single_print_button_on_normal_result(self):
+  self.assertEqual(JS.count("btn('Cetak / simpan PDF lengkap','print'"),2)
+  journey=JS.split('Perjalanan pemeriksaan')[1].split('r.diagnoses.map')[0]
+  self.assertNotIn("'print'",journey)
+  bottom=JS.split("btn('Ekspor ringkasan JSON','export','ghost')")[1][:120]
+  self.assertIn("btn('Cetak / simpan PDF lengkap','print','primary')",bottom)
  def test_no_em_dash_in_changed_ui(self):
   self.assertNotIn('\u2014',JS)
   self.assertNotIn('\u2014',CSS)
