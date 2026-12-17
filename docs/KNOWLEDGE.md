@@ -10,14 +10,14 @@ Formalisasi aturan dari panduan teknis resmi, bukan kutipan langsung. Validasi k
 | R04 | I01=Y AND F03=Y AND F04=N | K04 | S01, S06 | Perangkat pembanding melihat jaringan, sedangkan laptop tidak melihat jaringan lain. Pemeriksaan laptop relevan. |
 | R05 | F01=Y AND F02=Y AND F05=N | I02 | S01, S02 | Jaringan terlihat tetapi sambungan gagal. |
 | R06 | I02=Y | K02 | S01 | Sambungan gagal merupakan alasan untuk memeriksa proses penyambungan. |
-| R07 | I02=Y AND F06=Y | K02 | S01, S02 | Pesan kata sandi salah memberi bukti tambahan tentang kendala autentikasi. |
+| R07 | I02=Y AND F06=Y | K02 | S01, S02, S06 | Pesan kata sandi salah memberi bukti tambahan tentang kendala autentikasi. |
 | R08 | I02=Y AND F07=Y AND F06=N | K04 | S01, S06 | Perangkat lain dapat menyambung, sementara laptop gagal tanpa pesan kata sandi salah. Pemeriksaan laptop masuk akal. |
 | R09 | F02=Y AND F08=Y AND F09=Y | I03 | S03 | Sinyal rendah disertai perbaikan saat mendekati router mendukung dugaan gangguan jangkauan. |
-| R10 | F05=Y AND F08=Y AND F10=Y | I03 | S03, S04 | Sinyal rendah bersamaan dengan gangguan berulang mendukung pemeriksaan kualitas sinyal. |
+| R10 | F05=Y AND F08=Y AND F10=Y | I03 | S01, S03, S04 | Sinyal rendah bersamaan dengan gangguan berulang mendukung pemeriksaan kualitas sinyal. |
 | R11 | I03=Y | K03 | S03 | Temuan kualitas sinyal mengarah pada pemeriksaan jarak dan penghalang. |
 | R12 | F05=Y AND F11=N | I04 | S01, S05 | Sambungan Wi-Fi berhasil tetapi kedua situs gagal dibuka. |
 | R13 | I04=Y AND F14=Y | K02 | S05 | Halaman login belum diselesaikan dapat membatasi akses internet. |
-| R14 | I04=Y AND F14=N AND F15=Y | K04 | S05 | Situs berfungsi di browser lain sehingga pemeriksaan browser awal lebih relevan. |
+| R14 | I04=Y AND F14=N AND F15=Y | K04 | S05, S07 | Situs berfungsi di browser lain sehingga pemeriksaan browser awal lebih relevan. |
 | R15 | I04=Y AND F14=N AND F12=Y | K04 | S01, S06 | Perangkat lain dapat membuka situs pada jaringan yang sama, sehingga pemeriksaan laptop atau aplikasi relevan. |
 | R16 | I04=Y AND F14=N AND F12=N AND F15=N | K05 | S01, S05, S06 | Kegagalan pada perangkat pembanding serta browser alternatif mendukung dugaan gangguan akses bersama. |
 | R17 | I04=Y AND F14=N AND F13=N AND F15=N | K04 | S01, S05, S06 | Laptop juga gagal pada jaringan alternatif yang berfungsi dan browser lain, sehingga gangguan pada laptop patut diperiksa. |
@@ -30,6 +30,9 @@ Formalisasi aturan dari panduan teknis resmi, bukan kutipan langsung. Validasi k
 - S04: [Why is my Internet connection so slow?](https://support.microsoft.com/en-us/windows/experience/connectivity-networking/why-is-my-internet-connection-so-slow). Kualitas koneksi nirkabel dan faktor perlambatan.
 - S05: [Fix connection and loading errors in Chrome](https://support.google.com/chrome/answer/6098869). Step 1–4: beberapa situs, koneksi, portal login, pemeriksaan browser.
 - S06: [Get connected when setting up your Windows device](https://support.microsoft.com/en-us/windows/experience/connectivity-networking/get-connected-when-setting-up-your-windows-device). Jaringan alternatif, perangkat pembanding, hotspot.
+- S07: [What to do if Microsoft Edge isn't working](https://support.microsoft.com/en-us/edge/what-to-do-if-microsoft-edge-isn-t-working). Membuka halaman di browser lain sebagai pembanding, ekstensi, cache, memulai ulang browser. Ditambahkan v1.4 untuk R14.
+
+Sumber aktif v1.4 adalah 6 halaman Microsoft Support (S01, S02, S03, S04, S06, S07) dan 1 halaman Google Chrome Help (S05), diakses 18 Desember 2026. Apple, ASUS, TP-Link, dan NETGEAR adalah riset cadangan awal dan bukan sumber aktif aturan, jadi tidak diklaim di laporan. Aturan IF THEN adalah formalisasi kelompok dari panduan tersebut, bukan kutipan vendor. S02 adalah dukungan prosedur memilih jaringan dan memasukkan kata sandi, bukan panduan diagnosis kegagalan.
 
 ## Diagram inferensi (Mermaid)
 
@@ -120,4 +123,4 @@ Opsi ragu hanya F08, F09, F10. Kandidat CF minimal 35 persen ditampilkan berperi
 
 ## Catatan verifikasi
 
-Kode 17 aturan, enam sumber, empat temuan antara dan lima kesimpulan akhir sama dengan v1.2. R14 adalah formalisasi pemeriksaan browser pembanding; penguatan sumber eksplisit dan validasi kelompok masih diperlukan. I03 adalah temuan antara, sedangkan K03 adalah kesimpulan akhir meski nama keduanya sama. Tidak ada klaim bobot CF berasal dari Microsoft atau Google.
+17 aturan, tujuh sumber, empat kesimpulan antara, dan lima kesimpulan akhir. R14 kini didukung eksplisit S07 untuk uji browser pembanding; validasi kelompok tetap diperlukan. I03 adalah temuan antara, sedangkan K03 adalah kesimpulan akhir meski nama keduanya sama. Tidak ada klaim bobot CF berasal dari Microsoft atau Google.

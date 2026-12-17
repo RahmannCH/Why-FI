@@ -139,7 +139,8 @@
     "conclusion": "K02",
     "sources": [
       "S01",
-      "S02"
+      "S02",
+      "S06"
     ],
     "reason": "Pesan kata sandi salah memberi bukti tambahan tentang kendala autentikasi.",
     "advice": "Periksa kata sandi bersama pemilik jaringan; jangan membagikannya ke Why-FI.",
@@ -215,6 +216,7 @@
     ],
     "conclusion": "I03",
     "sources": [
+      "S01",
       "S03",
       "S04"
     ],
@@ -301,7 +303,8 @@
     ],
     "conclusion": "K04",
     "sources": [
-      "S05"
+      "S05",
+      "S07"
     ],
     "reason": "Situs berfungsi di browser lain sehingga pemeriksaan browser awal lebih relevan.",
     "advice": "Coba mulai ulang browser atau periksa ekstensi. Tidak perlu mereset router hanya karena browser bermasalah.",

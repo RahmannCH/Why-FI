@@ -534,6 +534,76 @@ def _closure(memory, prepared):
     return memory, fired
 
 
+# Pasangan anak dan prasyarat yang sengaja bukan kontradiksi: sinyal tidak
+# lemah tetapi jarak atau kestabilan tetap dapat diamati (keputusan v1.3).
+_PREREQUISITE_EXCEPTIONS = {('F09', 'F08'), ('F10', 'F08')}
+
+
+def _prerequisite_conflicts(answers, prepared, existing):
+    """Fakta hilir yang sudah dijawab tidak boleh mengandaikan prasyarat
+    keras yang dinyatakan tidak terpenuhi atau tidak berlaku.
+
+    Constraint berpasangan saja melewatkan rantai transitif, misalnya
+    F01=N bersama F11=N, dan prasyarat bernilai A. Pemeriksaan ini memakai
+    klausa when yang sama dengan kelayakan pertanyaan, kecuali pasangan
+    pengecualian yang sudah diputuskan bukan kontradiksi.
+    """
+    seen = {
+        tuple(sorted((p['fact'], p['value']) for p in c['premises']))
+        for c in existing
+    }
+    conflicts = []
+
+    def required_ancestors(fact_id, seen_facts=None):
+        """Prasyarat keras transitif: nilai yang harus berlaku agar fakta
+        ini dapat diperiksa, mengikuti klausa when ke hulu."""
+        seen_facts = seen_facts or set()
+        required = {}
+        for clause in prepared['prepared_facts'][fact_id]['when']:
+            for dependency, values in clause:
+                if (fact_id, dependency) in _PREREQUISITE_EXCEPTIONS:
+                    continue
+                if 'Y' in values and 'N' not in values:
+                    required[dependency] = 'Y'
+                elif 'N' in values and 'Y' not in values:
+                    required[dependency] = 'N'
+                if dependency not in seen_facts:
+                    seen_facts.add(dependency)
+                    for anc, val in required_ancestors(dependency, seen_facts).items():
+                        required.setdefault(anc, val)
+        return required
+
+    for fact_id in prepared['fact_ids']:
+        if answers.get(fact_id) not in KNOWN_VALUES:
+            continue
+        for dependency, required_value in required_ancestors(fact_id).items():
+            answer = answers.get(dependency)
+            if answer != 'A' and not (
+                answer in KNOWN_VALUES and _base_value(answer) != required_value
+            ):
+                continue
+            premises = [
+                {'fact': fact_id, 'value': _base_value(answers[fact_id])},
+                {'fact': dependency, 'value': _base_value(answer)},
+            ]
+            key = tuple(sorted((p['fact'], p['value']) for p in premises))
+            if key in seen:
+                continue
+            seen.add(key)
+            if answer == 'A':
+                message = (
+                    f'{fact_id} sudah dijawab, tetapi prasyarat {dependency} '
+                    'dinyatakan tidak berlaku. Periksa kembali kedua jawaban.'
+                )
+            else:
+                message = (
+                    f'{fact_id} sudah dijawab, tetapi prasyarat {dependency} '
+                    'menyatakan pemeriksaan itu belum dapat dilakukan. '
+                    'Periksa kembali kedua jawaban.'
+                )
+            conflicts.append({'premises': premises, 'message': message})
+    return conflicts
+
 def _core(answers, prepared):
     memory = {
         (fact, _base_value(value))
@@ -544,6 +614,7 @@ def _core(answers, prepared):
         for constraint in prepared['constraints']
         if all(premise in memory for premise in constraint['premises'])
     ]
+    conflicts.extend(_prerequisite_conflicts(answers, prepared, conflicts))
     if conflicts:
         return {
             'status': 'invalid',
@@ -878,7 +949,7 @@ def _candidate_impact(fact_id, answers, prepared, core, simulation):
     paired = {}
     for assignment, signature in simulation.get('completions', []):
         value = assignment.get(fact_id)
-        if value not in options:
+        if value not in options + (('U',) if answers.get(fact_id) == 'U' else ()):
             continue
         key = tuple(sorted((fact, val) for fact, val in assignment.items() if fact != fact_id))
         paired.setdefault(key, {})[value] = signature
@@ -914,21 +985,36 @@ def _candidate_impact(fact_id, answers, prepared, core, simulation):
 
 
 def _cannot_check_analysis(answers, prepared, core):
-    relevant = []
-    hypothetical_signatures = set()
-    for fact_id in sorted(fact for fact, value in answers.items() if value == 'C'):
-        hypothetical_answers = {
-            fact: value for fact, value in answers.items() if fact != fact_id
-        }
-        simulation = _simulate(hypothetical_answers, prepared)
-        hypothetical_signatures.update(simulation['signatures'])
-        impact_info = _candidate_impact(
-            fact_id, hypothetical_answers, prepared, core, simulation
-        )
-        if impact_info['relevant']:
-            relevant.append(fact_id)
-    return relevant, hypothetical_signatures
+    """Relevansi bersama fakta U, C, dan A.
 
+    Menilai satu fakta pada satu waktu melewatkan bukti yang hanya
+    menentukan bila beberapa fakta dilengkapi bersama. Analisis ini
+    melepas seluruh fakta belum tahu sekaligus, lalu menilai dampak tiap
+    fakta pada simulasi bersama itu. Nilai U, C, dan A tidak diubah
+    menjadi Tidak pada hasil utama.
+    """
+    unknown = sorted(
+        fact for fact, value in answers.items() if value in UNKNOWN_VALUES
+    )
+    if not unknown:
+        return [], set(), [], []
+    hypothetical_answers = {
+        fact: value for fact, value in answers.items()
+        if value not in UNKNOWN_VALUES
+    }
+    simulation = _simulate(hypothetical_answers, prepared)
+    hypothetical_core = _core(hypothetical_answers, prepared)
+    relevant = []
+    for fact_id in unknown:
+        info = _candidate_impact(
+            fact_id, hypothetical_answers, prepared, hypothetical_core, simulation
+        )
+        if info['relevant']:
+            relevant.append(fact_id)
+    cannot = [f for f in relevant if answers[f] == 'C']
+    not_applicable = [f for f in relevant if answers[f] == 'A']
+    deferred = [f for f in relevant if answers[f] == 'U']
+    return cannot, set(simulation['signatures']), not_applicable, deferred
 
 def _rule_audit(answers, prepared, core, simulation):
     fired_ids = {rule['id'] for rule in core['fired_rules']}
@@ -1074,7 +1160,7 @@ def _rank_and_strength(core, simulation, cannot_check_relevant, hypothetical_sig
         direct_rules = ', '.join(diagnosis['_direct_rule_ids'])
         base_reason = (
             f"Peringkat {diagnosis['rank']} dengan CF {diagnosis['cf_percent']} persen: "
-            f"aturan langsung {direct_rules}, aturan paling spesifik "
+            f"aturan langsung {direct_rules}, aturan langsung terkuat memakai "
             f"{diagnosis['_max_specificity']} premis, dan "
             f"{len(diagnosis['support_facts'])} fakta pendukung."
         )
@@ -1129,7 +1215,7 @@ def _unknown_types(answers, prepared):
     }
 
 
-def _stop_reason(core, missing, next_candidates, cannot_check_relevant):
+def _stop_reason(core, missing, next_candidates, cannot_check_relevant, not_applicable_relevant=()):
     if next_candidates:
         return None
     if core['status'] == 'invalid':
@@ -1147,6 +1233,12 @@ def _stop_reason(core, missing, next_candidates, cannot_check_relevant):
             'Fakta relevan tidak bisa dicek: '
             + ', '.join(cannot_check_relevant)
             + ', sehingga pembeda itu tidak dapat dipastikan dari jawaban saat ini.'
+        )
+    if not_applicable_relevant:
+        reasons.append(
+            'Pemeriksaan berhenti karena fakta relevan dinyatakan tidak '
+            'berlaku: ' + ', '.join(not_applicable_relevant)
+            + '. Ubah jawaban itu bila pilihan tidak berlaku keliru.'
         )
     if reasons:
         return ' '.join(reasons)
@@ -1255,20 +1347,37 @@ def _analyze(answers, kb):
         fact_id: _candidate_impact(fact_id, answers, prepared, core, simulation)
         for fact_id in eligible_pending
     }
+    # Fakta belum dijawab yang nilainya sudah terpaksa oleh jawaban lain
+    # tidak ditanyakan dan tidak dicatat sebagai bukti yang kurang.
     missing = sorted(
         fact_id for fact_id, info in impacts.items() if info['relevant']
     )
     next_candidates = [
         fact_id for fact_id in eligible_pending
-        if fact_id not in answers and impacts[fact_id]['relevant']
+        if fact_id not in answers
+        and fact_id not in implied_facts
+        and impacts[fact_id]['relevant']
     ]
-
-    cannot_check_relevant = []
-    hypothetical_signatures = set()
-    if any(value == 'C' for value in answers.values()):
-        cannot_check_relevant, hypothetical_signatures = _cannot_check_analysis(
-            answers, prepared, core
+    missing = [
+        fact_id for fact_id in missing
+        if not (
+            fact_id not in answers
+            and fact_id in implied_facts
+            and fact_id not in next_candidates
         )
+    ]
+    cannot_check_relevant = []
+    not_applicable_relevant = []
+    deferred_relevant = []
+    hypothetical_signatures = set()
+    if any(value in UNKNOWN_VALUES for value in answers.values()):
+        (
+            cannot_check_relevant, hypothetical_signatures,
+            not_applicable_relevant, deferred_relevant,
+        ) = _cannot_check_analysis(answers, prepared, core)
+    # Fakta U yang relevan secara bersama tetap dicatat sebagai bukti
+    # yang masih diperlukan, walaupun belum layak ditanyakan sekarang.
+    missing = sorted(set(missing) | set(deferred_relevant))
 
     _rank_and_strength(
         core, simulation, cannot_check_relevant, hypothetical_signatures
@@ -1277,7 +1386,8 @@ def _analyze(answers, kb):
         answers, prepared, core, simulation
     )
     stop_reason = _stop_reason(
-        core, missing, next_candidates, cannot_check_relevant
+        core, missing, next_candidates, cannot_check_relevant,
+        not_applicable_relevant,
     )
 
     diagnoses = []
@@ -1313,6 +1423,8 @@ def _analyze(answers, kb):
         'possible_statuses': possible['statuses'],
         'simulation_scope': 'Y/N, YR/NR untuk fakta ambigu, U sebagai penundaan; C/A yang sudah dijawab tetap. Bukan estimasi peluang.',
         'cannot_check_relevant': cannot_check_relevant,
+        'not_applicable_relevant': not_applicable_relevant,
+        'forced_if_answered': implied_facts,
         'cf_method': _cf_method(),
         'below_threshold_diagnoses': core.get('below_threshold', []),
         'ranked_cf_percent': {
@@ -1330,7 +1442,11 @@ def _analyze(answers, kb):
         'findings': core['findings'],
         'trace': core['trace'],
         'missing': missing,
-        'missing_details': [{'id': f, 'type': answers.get(f, 'U')} for f in missing] + [{'id': f, 'type': 'C'} for f in cannot_check_relevant if f not in missing],
+        'missing_details': (
+            [{'id': f, 'type': answers.get(f, 'U')} for f in missing]
+            + [{'id': f, 'type': 'C'} for f in cannot_check_relevant if f not in missing]
+            + [{'id': f, 'type': 'A'} for f in not_applicable_relevant if f not in missing]
+        ),
         'known': known,
         'unknown': unknown,
         'unknown_types': unknown_types,

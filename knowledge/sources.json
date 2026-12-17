@@ -40,5 +40,12 @@
     "title": "Get connected when setting up your Windows device",
     "url": "https://support.microsoft.com/en-us/windows/experience/connectivity-networking/get-connected-when-setting-up-your-windows-device",
     "section": "Jaringan alternatif, perangkat pembanding, hotspot."
+  },
+  {
+    "id": "S07",
+    "org": "Microsoft Support",
+    "title": "What to do if Microsoft Edge isn't working",
+    "url": "https://support.microsoft.com/en-us/edge/what-to-do-if-microsoft-edge-isn-t-working",
+    "section": "Membuka halaman di browser lain sebagai pembanding, ekstensi, cache, dan memulai ulang browser."
   }
 ]

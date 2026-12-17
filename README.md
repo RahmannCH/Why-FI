@@ -1,7 +1,7 @@
 # Why-FI
 
 **Sistem Pakar Diagnosis Awal Gangguan Koneksi Wi-Fi Menggunakan Metode Forward Chaining**  
-UAS Kecerdasan Buatan (JFF31). Kandidat versi 1.3 lokal, penyempurnaan CF selektif, simulasi pertanyaan, dan konsistensi hasil. Baseline GitHub v1.2: `a931729145bd273f0d67d3f7eb7f3247a2ce1b19`. Revisi ini belum dipush atau dideploy.
+UAS Kecerdasan Buatan (JFF31). Versi 1.4 hasil audit mendalam logic, UI/UX, dan referensi di atas v1.3.2.
 
 ## Menjalankan pada Windows
 
@@ -50,7 +50,7 @@ Contoh: F05=Y, F11=N, F12=Y, F14=N → R12 menghasilkan I04 → R15 menghasilkan
 python -m unittest discover -s tests -v
 ```
 
-33 metode unittest lulus. Enam kasus utama mempertahankan CF v1.2 dan 17 rule tercakup. Sebanyak 32.143 vektor yang sesuai kondisi percabangan dibandingkan dengan evaluator independen, serta 343 kombinasi fakta ambigu; 32.768 vektor biner semuanya invalid dan hanya menguji constraint. Sebanyak 24 pemeriksaan HTTP dan 19 pemeriksaan Chromium melalui harness lulus. Baca `docs/QA.md` dan log aktual; ini bukan pengukuran akurasi dunia nyata. Navigasi localhost Chromium terblokir; harness menggunakan HTML/CSS/JS asli dan fetch bridge ke API lokal nyata. Uji langsung Windows, HP fisik, CSP browser, offline, dan produksi masih diperlukan.
+50 metode unittest lulus pada v1.4. Enam kasus utama mempertahankan CF v1.2 dan 17 rule tercakup. Sebanyak 32.143 vektor yang sesuai kondisi percabangan dibandingkan dengan evaluator independen, serta 343 kombinasi fakta ambigu; 32.768 vektor biner semuanya invalid dan hanya menguji constraint. Sebanyak 24 pemeriksaan HTTP dan 19 pemeriksaan Chromium melalui harness lulus. Baca `docs/QA.md` dan log aktual; ini bukan pengukuran akurasi dunia nyata. Navigasi localhost Chromium terblokir; harness menggunakan HTML/CSS/JS asli dan fetch bridge ke API lokal nyata. Uji langsung Windows, HP fisik, CSP browser, offline, dan produksi masih diperlukan.
 
 ## Batasan dan integritas
 
@@ -74,3 +74,14 @@ Rincian hasil terbuka secara default, kode I01 diperjelas, timeline riwayat inpu
 ## Pembaruan v1.3.2
 
 Tombol Cetak / simpan PDF lengkap pada halaman hasil normal kini hanya muncul satu kali, di baris aksi bawah bersama Periksa / ubah jawaban, Pemeriksaan baru, dan Ekspor ringkasan JSON. Duplikat pada kartu Perjalanan pemeriksaan dihapus. Isi laporan PDF lengkap tidak berubah. Lihat `docs/CHANGELOG_V1.3.2.md`.
+
+## Pembaruan v1.4 (audit mendalam)
+
+- Relevansi fakta belum dicek yang hanya menentukan secara bersama kini tetap tercatat sebagai bukti yang masih diperlukan, misalnya F12, F14, dan F15 sesudah F13 dijawab Ya.
+- Constraint prasyarat transitif: fakta hilir yang sudah dijawab tidak lagi mengabaikan prasyarat hulu yang tidak terpenuhi atau tidak berlaku.
+- Relevansi tidak bisa dicek dan tidak berlaku dihitung bersama, alasan berhenti menyebutnya terang.
+- Rute POST Vercel disamakan dengan handler lokal, Content-Type JSON diwajibkan, metode lain ditolak 405.
+- Sumber S07 Microsoft Edge ditambahkan untuk R14, R07 dan R10 diperkuat sumbernya. Sumber aktif 7: 6 Microsoft Support dan 1 Google Chrome Help.
+- Hasil ditata ulang: diagnosis di depan, timeline sesudahnya, pembuktian aturan penuh satu kali pada HOW, jejak ringkas, PDF kesimpulan di awal.
+- Target sentuh 44px, breakpoint tablet 980px, aksi hasil grid, ekspor data JSON lengkap.
+- Detail temuan dan checklist brief di `docs/AUDIT_V1.4.md`, perubahan di `docs/CHANGELOG_V1.4.md`.
