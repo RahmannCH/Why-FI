@@ -24,8 +24,9 @@ class Handler(BaseHTTPRequestHandler):
         p=ROOT/'static'/ASSETS[path]; typ=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
         self.send_data(200,p.read_bytes(),typ+('; charset=utf-8' if typ.startswith('text/') or p.suffix=='.js' else ''))
     def do_POST(self):
-        from urllib.parse import urlparse
-        if urlparse(self.path).path != '/api/infer': return self.json(404, {'error':'Rute tidak ditemukan.'})
+        from urllib.parse import urlparse,parse_qs
+        _u=urlparse(self.path); path=parse_qs(_u.query).get('route',[_u.path])[0]
+        if path != '/api/infer': return self.json(404, {'error':'Rute tidak ditemukan.'})
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=32768: raise ValueError('Ukuran permintaan tidak valid.')
