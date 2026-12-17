@@ -141,5 +141,421 @@
       }
     ],
     "message": "Sinyal jaringan tujuan tidak bisa diperiksa jika jaringan tidak terlihat."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "Y"
+      },
+      {
+        "fact": "F03",
+        "value": "Y"
+      }
+    ],
+    "message": "Pemeriksaan pembanding untuk jaringan yang tidak terlihat hanya berlaku jika jaringan tujuan tidak terlihat di laptop."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "Y"
+      },
+      {
+        "fact": "F03",
+        "value": "N"
+      }
+    ],
+    "message": "Pemeriksaan pembanding untuk jaringan yang tidak terlihat hanya berlaku jika jaringan tujuan tidak terlihat di laptop."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "Y"
+      },
+      {
+        "fact": "F04",
+        "value": "Y"
+      }
+    ],
+    "message": "Pemeriksaan pembanding untuk jaringan yang tidak terlihat hanya berlaku jika jaringan tujuan tidak terlihat di laptop."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "Y"
+      },
+      {
+        "fact": "F04",
+        "value": "N"
+      }
+    ],
+    "message": "Pemeriksaan pembanding untuk jaringan yang tidak terlihat hanya berlaku jika jaringan tujuan tidak terlihat di laptop."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F05",
+        "value": "Y"
+      },
+      {
+        "fact": "F06",
+        "value": "N"
+      }
+    ],
+    "message": "Pesan kata sandi hanya diperiksa jika laptop gagal tersambung."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F05",
+        "value": "Y"
+      },
+      {
+        "fact": "F07",
+        "value": "Y"
+      }
+    ],
+    "message": "Sambungan perangkat pembanding hanya diperiksa jika laptop gagal tersambung."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F05",
+        "value": "Y"
+      },
+      {
+        "fact": "F07",
+        "value": "N"
+      }
+    ],
+    "message": "Sambungan perangkat pembanding hanya diperiksa jika laptop gagal tersambung."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F08",
+        "value": "N"
+      },
+      {
+        "fact": "F09",
+        "value": "Y"
+      }
+    ],
+    "message": "Pengaruh jarak hanya diperiksa jika sinyal terlihat lemah."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "N"
+      },
+      {
+        "fact": "F09",
+        "value": "Y"
+      }
+    ],
+    "message": "Pengaruh jarak tidak dapat diperiksa jika jaringan tujuan tidak terlihat."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F08",
+        "value": "N"
+      },
+      {
+        "fact": "F10",
+        "value": "Y"
+      }
+    ],
+    "message": "Kestabilan sebagai indikasi kualitas sinyal hanya diperiksa jika sinyal terlihat lemah."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F05",
+        "value": "N"
+      },
+      {
+        "fact": "F10",
+        "value": "Y"
+      }
+    ],
+    "message": "Kestabilan koneksi hanya diperiksa jika laptop tersambung."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "N"
+      },
+      {
+        "fact": "F10",
+        "value": "Y"
+      }
+    ],
+    "message": "Kestabilan koneksi tidak dapat diperiksa jika jaringan tujuan tidak terlihat."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F11",
+        "value": "Y"
+      },
+      {
+        "fact": "F12",
+        "value": "Y"
+      }
+    ],
+    "message": "Akses pembanding hanya diperiksa jika akses situs di laptop gagal."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F14",
+        "value": "Y"
+      },
+      {
+        "fact": "F12",
+        "value": "Y"
+      }
+    ],
+    "message": "Akses pembanding diperiksa sesudah login jaringan dinyatakan tidak menghalangi akses."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F11",
+        "value": "Y"
+      },
+      {
+        "fact": "F13",
+        "value": "Y"
+      }
+    ],
+    "message": "Jaringan alternatif hanya diperiksa jika akses situs melalui Wi-Fi tujuan gagal."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F14",
+        "value": "Y"
+      },
+      {
+        "fact": "F13",
+        "value": "Y"
+      }
+    ],
+    "message": "Jaringan alternatif diperiksa sesudah login jaringan dinyatakan tidak menghalangi akses."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F15",
+        "value": "Y"
+      },
+      {
+        "fact": "F13",
+        "value": "Y"
+      }
+    ],
+    "message": "Jaringan alternatif diperiksa jika browser pembanding belum menyelesaikan akses."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F12",
+        "value": "Y"
+      },
+      {
+        "fact": "F13",
+        "value": "Y"
+      }
+    ],
+    "message": "Jaringan alternatif diperiksa jika akses pembanding belum menyelesaikan pemeriksaan."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F14",
+        "value": "Y"
+      },
+      {
+        "fact": "F15",
+        "value": "Y"
+      }
+    ],
+    "message": "Browser pembanding diperiksa sesudah login jaringan dinyatakan tidak menghalangi akses."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F08",
+        "value": "N"
+      },
+      {
+        "fact": "F09",
+        "value": "N"
+      }
+    ],
+    "message": "Pengaruh jarak hanya diperiksa jika sinyal terlihat lemah."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "N"
+      },
+      {
+        "fact": "F09",
+        "value": "N"
+      }
+    ],
+    "message": "Pengaruh jarak tidak dapat diperiksa jika jaringan tujuan tidak terlihat."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F08",
+        "value": "N"
+      },
+      {
+        "fact": "F10",
+        "value": "N"
+      }
+    ],
+    "message": "Kestabilan sebagai indikasi kualitas sinyal hanya diperiksa jika sinyal terlihat lemah."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F05",
+        "value": "N"
+      },
+      {
+        "fact": "F10",
+        "value": "N"
+      }
+    ],
+    "message": "Kestabilan koneksi hanya diperiksa jika laptop tersambung."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F02",
+        "value": "N"
+      },
+      {
+        "fact": "F10",
+        "value": "N"
+      }
+    ],
+    "message": "Kestabilan koneksi tidak dapat diperiksa jika jaringan tujuan tidak terlihat."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F11",
+        "value": "Y"
+      },
+      {
+        "fact": "F12",
+        "value": "N"
+      }
+    ],
+    "message": "Akses pembanding hanya diperiksa jika akses situs di laptop gagal."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F14",
+        "value": "Y"
+      },
+      {
+        "fact": "F12",
+        "value": "N"
+      }
+    ],
+    "message": "Akses pembanding diperiksa sesudah login jaringan dinyatakan tidak menghalangi akses."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F11",
+        "value": "Y"
+      },
+      {
+        "fact": "F13",
+        "value": "N"
+      }
+    ],
+    "message": "Jaringan alternatif hanya diperiksa jika akses situs melalui Wi-Fi tujuan gagal."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F14",
+        "value": "Y"
+      },
+      {
+        "fact": "F13",
+        "value": "N"
+      }
+    ],
+    "message": "Jaringan alternatif diperiksa sesudah login jaringan dinyatakan tidak menghalangi akses."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F15",
+        "value": "Y"
+      },
+      {
+        "fact": "F13",
+        "value": "N"
+      }
+    ],
+    "message": "Jaringan alternatif diperiksa jika browser pembanding belum menyelesaikan akses."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F12",
+        "value": "Y"
+      },
+      {
+        "fact": "F13",
+        "value": "N"
+      }
+    ],
+    "message": "Jaringan alternatif diperiksa jika akses pembanding belum menyelesaikan pemeriksaan."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F14",
+        "value": "Y"
+      },
+      {
+        "fact": "F15",
+        "value": "N"
+      }
+    ],
+    "message": "Browser pembanding diperiksa sesudah login jaringan dinyatakan tidak menghalangi akses."
+  },
+  {
+    "premises": [
+      {
+        "fact": "F11",
+        "value": "Y"
+      },
+      {
+        "fact": "F14",
+        "value": "N"
+      }
+    ],
+    "message": "Login jaringan hanya diperiksa jika akses situs di laptop gagal."
   }
 ]

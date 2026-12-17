@@ -16,7 +16,7 @@
     "why": "Membedakan jaringan yang tidak terlihat dari kegagalan menyambung.",
     "when": [
       [
-        "F01:Y|U"
+        "F01:Y|U|C"
       ]
     ],
     "group": "Perangkat"
@@ -55,8 +55,8 @@
     "why": "Menentukan apakah pemeriksaan akses internet dapat dilanjutkan.",
     "when": [
       [
-        "F02:Y|U",
-        "F01:Y|U"
+        "F02:Y|U|C",
+        "F01:Y|U|C"
       ]
     ],
     "group": "Sambungan"
@@ -150,7 +150,7 @@
     "when": [
       [
         "F11:N",
-        "F14:N|U"
+        "F14:N|U|C"
       ]
     ],
     "group": "Internet"
@@ -164,9 +164,9 @@
     "when": [
       [
         "F11:N",
-        "F14:N|U",
-        "F15:N|U",
-        "F12:N|U"
+        "F14:N|U|C",
+        "F15:N|U|C",
+        "F12:N|U|C"
       ]
     ],
     "group": "Internet"
@@ -193,7 +193,7 @@
     "when": [
       [
         "F11:N",
-        "F14:N|U"
+        "F14:N|U|C"
       ]
     ],
     "group": "Internet"

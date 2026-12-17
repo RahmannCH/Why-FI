@@ -2,7 +2,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import argparse, json, mimetypes, threading, webbrowser
-from engine import load_knowledge, validate_knowledge, infer, next_question
+from engine import load_knowledge, validate_knowledge, infer, next_question_info
 
 ROOT=Path(__file__).resolve().parent
 KB=load_knowledge(); validate_knowledge(KB)
@@ -29,7 +29,7 @@ class Handler(BaseHTTPRequestHandler):
             payload=json.loads(self.rfile.read(n)); answers=payload.get('answers',{}); flow=payload.get('flow','general')
             if flow not in KB['flows']: raise ValueError('Alur tidak valid.')
             result=infer(answers,KB)
-            result['next']=None if result['status']=='invalid' else next_question(answers,flow,KB)
+            info={'next':None,'why_dynamic':None,'stop_reason':result.get('stop_reason')} if result['status']=='invalid' else next_question_info(answers,flow,KB); result.update({k:info.get(k) for k in ('next','why_dynamic','stop_reason')})
             return self.json(200,result)
         except (ValueError,TypeError,AttributeError,UnicodeError): return self.json(400,{'error':'Permintaan tidak valid. Periksa jawaban.'})
 

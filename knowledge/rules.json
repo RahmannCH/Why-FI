@@ -160,6 +160,10 @@
     "id": "R09",
     "premises": [
       {
+        "fact": "F02",
+        "value": "Y"
+      },
+      {
         "fact": "F08",
         "value": "Y"
       },
@@ -172,12 +176,16 @@
     "sources": [
       "S03"
     ],
-    "reason": "Sinyal rendah disertai perbaikan saat mendekati router mendukung dugaan gangguan jangkauan.",
+    "reason": "Jaringan terlihat, sinyal rendah, dan koneksi membaik saat mendekati router mendukung dugaan gangguan jangkauan.",
     "advice": ""
   },
   {
     "id": "R10",
     "premises": [
+      {
+        "fact": "F05",
+        "value": "Y"
+      },
       {
         "fact": "F08",
         "value": "Y"
@@ -192,7 +200,7 @@
       "S03",
       "S04"
     ],
-    "reason": "Sinyal rendah bersamaan dengan gangguan berulang mendukung pemeriksaan kualitas sinyal.",
+    "reason": "Laptop tersambung, sinyal rendah, dan gangguan berulang mendukung pemeriksaan kualitas sinyal.",
     "advice": ""
   },
   {
