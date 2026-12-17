@@ -65,3 +65,8 @@ Repo ini dapat dideploy sebagai proyek Vercel Python. `vercel.json` mengarahkan 
 ## Catatan v1.3
 
 15 fakta, 17 aturan, 4 temuan antara, 5 kesimpulan akhir, 6 sumber dan bobot CF tidak berubah. Empat constraint yang menganggap sinyal tidak lemah berkontradiksi dengan hasil uji jarak/kestabilan dihapus (43 menjadi 39); gating pertanyaan tetap menjaga efisiensi. Peringkat teratas yang kurang dari 50% bukan diagnosis utama. Simulasi menggunakan pilihan ragu dan penundaan, menguji perubahan kandidat, kelas bukti, saran, status dan CF teratas. Karena itu T02 masih K02 89,64%, tetapi konsultasi dapat menawarkan F08 untuk kemungkinan sinyal. `docs/CHANGELOG_V1.3.md` merinci perubahan dan batasan.
+
+
+## Pembaruan v1.3.1
+
+Rincian hasil terbuka secara default, kode I01 diperjelas, timeline riwayat input ditampilkan, dan cetak PDF memuat laporan lengkap step by step. Lihat `docs/CHANGELOG_V1.3.1.md`.

@@ -18,3 +18,42 @@ h1[data-focus]:focus{outline:none}
 
 /* Perbaikan fungsional CF, tanpa redesign visual */
 progress.cf-bar{appearance:none;-webkit-appearance:none;border:0;display:block;min-width:100px;color:#337d58}progress.cf-bar::-webkit-progress-bar{background:#e9eee2;border-radius:999px}progress.cf-bar::-webkit-progress-value{background:#337d58;border-radius:999px}progress.cf-bar::-moz-progress-bar{background:#337d58;border-radius:999px}.working{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--green);background:var(--paper)}
+
+/* Rincian hasil terbuka, kode tegas, timeline, dan laporan cetak lengkap */
+.code{display:inline-block;font-family:"DejaVu Sans Mono","Cascadia Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;font-weight:800;letter-spacing:.045em;font-variant-numeric:tabular-nums;color:var(--green);background:#e9f0df;border:1px solid #c8d8c2;border-radius:5px;padding:0 .32em;line-height:1.35;white-space:nowrap}
+.eyebrow .code{text-transform:none}
+.timeline{list-style:none;padding:0;margin:14px 0}
+.timeline li{display:grid;grid-template-columns:34px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.timeline li:last-child{border-bottom:0}
+.timeline-step{width:28px;height:28px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.timeline strong{display:block;font-weight:600}
+.timeline small{display:block;color:var(--muted);margin-top:2px}
+.detail-controls{margin-top:16px}
+.journey{border-left-color:#337d58}
+.print-report{display:none}
+@media(max-width:760px){.detail-controls .btn{flex:1 1 100%}.timeline li{grid-template-columns:30px 1fr;gap:9px}.result-card .actions .btn{flex:1 1 auto}}
+@page{size:A4;margin:15mm 14mm 18mm;@bottom-left{content:"Why-FI · Laporan hasil pemeriksaan";font-size:9pt;color:#53665c}@bottom-right{content:"Halaman " counter(page) " dari " counter(pages);font-size:9pt;color:#53665c}}
+@media print{
+ html,body{background:#fff!important;color:#172d25;font-size:10.5pt;line-height:1.45}
+ .header,.footer,.screen-result,.actions,.btn,.side,.tabs,.skip{display:none!important}
+ main.shell{max-width:none;padding:0!important;margin:0;min-height:0}
+ .print-report{display:block}
+ .print-head{border-bottom:3px solid var(--green);padding-bottom:12px;margin-bottom:18px}
+ .print-head p:first-child{font-size:9pt;letter-spacing:1.6px;font-weight:800;color:var(--green);margin:0}
+ .print-head h1{font-size:25pt;margin:6px 0}
+ .print-report h2{font-size:15pt;margin:22px 0 9px;padding-bottom:5px;border-bottom:1px solid #b9c4b2;break-after:avoid}
+ .print-report h3{font-size:12.5pt;margin:14px 0 7px;break-after:avoid}
+ .print-report h4{font-size:11pt;margin:12px 0 5px;break-after:avoid}
+ .print-report table{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:9.5pt}
+ .print-report th,.print-report td{border:1px solid #c5cec0;padding:6px 8px;vertical-align:top;text-align:left}
+ .print-report thead{display:table-header-group}
+ .print-report tr{break-inside:avoid}
+ .print-card{border:1px solid #c5cec0;border-left:4px solid var(--green);border-radius:6px;padding:11px 13px;margin:10px 0;break-inside:auto}
+ .print-report .rule{background:#f1f4ec;border:1px solid #d4dccb;border-radius:5px;padding:8px 10px;margin:8px 0;break-inside:avoid}
+ .print-report a{color:var(--green);text-decoration:none;overflow-wrap:anywhere}
+ .print-url{font-size:8.5pt;color:#53665c;overflow-wrap:anywhere}
+ .print-report .timeline li{display:block;padding:7px 0;break-inside:avoid}.print-report .timeline-step{display:inline-grid;margin-right:8px;vertical-align:top}.print-report .timeline li>div{display:inline-block;max-width:92%;vertical-align:top}
+ .print-foot{margin-top:24px;padding-top:9px;border-top:1px solid #b9c4b2;color:#53665c;font-size:9pt}
+ details{display:block}
+}
+.workspace>*{min-width:0}.result-card,.timeline,.timeline li,.timeline div{min-width:0;overflow-wrap:anywhere}
