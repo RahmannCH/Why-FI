@@ -52,8 +52,7 @@ class handler(BaseHTTPRequestHandler):
         from urllib.parse import urlparse, parse_qs
         parsed = urlparse(self.path)
         path = parse_qs(parsed.query).get("route", [parsed.path])[0]
-        if not (path.startswith("/api/infer") or path.startswith("/api/index")):
-            return self._json(404, {"error": "Rute tidak ditemukan."})
+        # Vercel meneruskan POST inferensi ke handler ini dengan path internal yang bervariasi.
         try:
             n = int(self.headers.get("Content-Length", "0"))
             if not 0 < n <= 32768:
