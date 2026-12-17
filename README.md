@@ -1,7 +1,7 @@
 # Why-FI
 
 **Sistem Pakar Diagnosis Awal Gangguan Koneksi Wi-Fi Menggunakan Metode Forward Chaining**  
-UAS Kecerdasan Buatan (JFF31). Versi 1.2 CF selektif dan kesimpulan berperingkat.
+UAS Kecerdasan Buatan (JFF31). Kandidat versi 1.3 lokal, penyempurnaan CF selektif, simulasi pertanyaan, dan konsistensi hasil. Baseline GitHub v1.2: `a931729145bd273f0d67d3f7eb7f3247a2ce1b19`. Revisi ini belum dipush atau dideploy.
 
 ## Menjalankan pada Windows
 
@@ -24,13 +24,13 @@ Tidak perlu pip install, Flask, npm, akun, API AI, internet, atau database. Serv
 
 - **Beranda:** pilih keluhan atau mulai pemeriksaan umum.
 - **Konsultasi:** pertanyaan adaptif berdasarkan jawaban; buka panduan jika belum tahu. Pilih belum tahu tiga jenis jika pemeriksaan tidak dapat dilakukan. Opsi Ya tapi ragu dan Tidak tapi ragu hanya muncul pada fakta ambigu F08, F09, F10.
-- **Hasil:** semua kandidat diagnosis CF minimal 35 persen berperingkat dengan persen, label bukti, fakta pendukung dan penentang, saran tiap kandidat, kesimpulan antara, jejak aturan HOW beserta hitungan CF, sumber, dan fakta yang masih kurang. Ubah jawaban atau ulangi untuk mengevaluasi kembali.
+- **Hasil:** semua kandidat diagnosis CF minimal 35 persen berperingkat dengan persen, label bukti, fakta pendukung dan premis jalur lain yang tidak terpenuhi, saran tiap kandidat, kesimpulan antara, jejak aturan HOW beserta hitungan CF, sumber, dan fakta yang masih kurang. Ubah jawaban atau ulangi untuk mengevaluasi kembali.
 - **Basis pengetahuan:** tabel semua fakta, aturan, kesimpulan, metode, dan referensi.
 - **Mode input lengkap** pada konsultasi: isi fakta sesuai kasus spontan dosen, atau pilih salah satu dari enam skenario. Klik Jalankan inferensi. Contoh kasus tidak menjalankan diagnosis hardcoded; semuanya melalui API dan engine yang sama.
 
 ## Algoritma
 
-Fakta Y/N adalah literal eksplisit; U (unknown) tidak masuk memori kerja. Rule diaktifkan hanya bila seluruh premis cocok. Pilih rule dengan premis terbanyak, lalu ID terkecil. Tambahkan kesimpulan dan catat aturan; ulangi sampai tidak ada aturan aktif yang belum diproses. Setiap rule dipicu sekali. HOW menelusuri semua jalur pendukung diagnosis dan hitungan CF. CF fakta yakin 1,0, ragu 0,7 hanya fakta ambigu, belum tahu 0; CF aturan 0,70 sampai 0,95 dari kekhususan bukti; kontribusi premis terlemah kali CF aturan; gabungan searah CF1 + CF2 x (1 - CF1). Detail di docs/CF_SELEKTIF.md. Tidak ada rule domain yang ditulis sebagai if-else pada engine. Pertanyaan adaptif didefinisikan dalam JSON terpisah, tidak menentukan diagnosis.
+Fakta Y/N dan YR/NR (khusus fakta ambigu) menjadi literal arah Y/N dengan CF sesuai jawaban; U/C/A dan fakta belum diisi tidak masuk memori kerja. Rule diaktifkan hanya bila seluruh premis cocok. Pilih rule dengan premis terbanyak, lalu ID terkecil. Tambahkan kesimpulan dan catat aturan; ulangi sampai tidak ada aturan aktif yang belum diproses. Setiap rule dipicu sekali. HOW menelusuri semua jalur pendukung diagnosis dan hitungan CF. CF fakta yakin 1,0, ragu 0,7 hanya fakta ambigu, belum tahu 0; CF aturan 0,70 sampai 0,95 dari kekhususan bukti; kontribusi premis terlemah kali CF aturan; gabungan searah CF1 + CF2 x (1 - CF1). Detail di docs/CF_SELEKTIF.md. Tidak ada rule domain yang ditulis sebagai if-else pada engine. Pertanyaan adaptif didefinisikan dalam JSON terpisah, tidak menentukan diagnosis.
 
 Contoh: F05=Y, F11=N, F12=Y, F14=N → R12 menghasilkan I04 → R15 menghasilkan K04. Jika F12 tidak diketahui, R15 tidak dipicu. Jika browser alternatif dan jaringan lain juga gagal, R17 dapat memberi dukungan K04; jika semua pemeriksaan pembanding tidak tersedia, I04 adalah temuan sementara.
 
@@ -50,7 +50,7 @@ Contoh: F05=Y, F11=N, F12=Y, F14=N → R12 menghasilkan I04 → R15 menghasilkan
 python -m unittest discover -s tests -v
 ```
 
-Enam kasus utama cocok dengan hasil harapan; 21 metode uji unit lulus dan keseluruhan 17 rule tercakup. Ini verifikasi model dan aplikasi API, bukan akurasi diagnosis jaringan dunia nyata. Pengujian visual browser diblokir oleh kebijakan lingkungan pengujian. Lakukan checklist browser dan uji Windows sebelum presentasi (lihat `docs/QA.md`).
+33 metode unittest lulus. Enam kasus utama mempertahankan CF v1.2 dan 17 rule tercakup. Sebanyak 32.143 vektor yang sesuai kondisi percabangan dibandingkan dengan evaluator independen, serta 343 kombinasi fakta ambigu; 32.768 vektor biner semuanya invalid dan hanya menguji constraint. Sebanyak 24 pemeriksaan HTTP dan 19 pemeriksaan Chromium melalui harness lulus. Baca `docs/QA.md` dan log aktual; ini bukan pengukuran akurasi dunia nyata. Navigasi localhost Chromium terblokir; harness menggunakan HTML/CSS/JS asli dan fetch bridge ke API lokal nyata. Uji langsung Windows, HP fisik, CSP browser, offline, dan produksi masih diperlukan.
 
 ## Batasan dan integritas
 
@@ -61,3 +61,7 @@ AI generatif membantu perancangan basis aturan, implementasi kode, dokumentasi d
 ## Deploy Vercel
 
 Repo ini dapat dideploy sebagai proyek Vercel Python. `vercel.json` mengarahkan halaman dan aset ke `static/`, sedangkan `api/index.py` melayani `/api/knowledge` dan `/api/infer` dengan engine yang sama seperti server lokal.
+
+## Catatan v1.3
+
+15 fakta, 17 aturan, 4 temuan antara, 5 kesimpulan akhir, 6 sumber dan bobot CF tidak berubah. Empat constraint yang menganggap sinyal tidak lemah berkontradiksi dengan hasil uji jarak/kestabilan dihapus (43 menjadi 39); gating pertanyaan tetap menjaga efisiensi. Peringkat teratas yang kurang dari 50% bukan diagnosis utama. Simulasi menggunakan pilihan ragu dan penundaan, menguji perubahan kandidat, kelas bukti, saran, status dan CF teratas. Karena itu T02 masih K02 89,64%, tetapi konsultasi dapat menawarkan F08 untuk kemungkinan sinyal. `docs/CHANGELOG_V1.3.md` merinci perubahan dan batasan.

@@ -110,7 +110,7 @@
     "when": [
       [
         "F02:Y",
-        "F01:Y|U"
+        "F01:Y|U|C"
       ]
     ],
     "group": "Kualitas",
@@ -137,7 +137,7 @@
     "name": "Kestabilan",
     "question": "Apakah koneksi sering melambat atau terputus saat digunakan?",
     "help": "Ingat kondisi sebelum pemeriksaan; pilih Ya jika gangguan berulang.",
-    "why": "Menghubungkan sinyal lemah dengan gangguan penggunaan nyata.",
+    "why": "Memeriksa kestabilan penggunaan; bila sinyal lemah, fakta ini dapat mendukung pemeriksaan kualitas sinyal.",
     "when": [
       [
         "F08:Y",
@@ -152,7 +152,7 @@
     "id": "F11",
     "name": "Akses situs",
     "question": "Apakah laptop dapat membuka dua situs berbeda melalui Wi-Fi tujuan?",
-    "help": "Gunakan dua situs yang biasanya berfungsi, bukan halaman Why-FI lokal. Pastikan Ethernet atau hotspot lain tidak digunakan. Jika hanya satu situs gagal, pilih tidak dapat memastikan.",
+    "help": "Gunakan dua situs yang biasanya berfungsi, bukan halaman Why-FI lokal. Pastikan Ethernet atau hotspot lain tidak digunakan. Jika hanya satu situs gagal, pilih Belum dicek (atau Tidak bisa dicek jika pemeriksaan tidak tersedia).",
     "why": "Membedakan sambungan Wi-Fi dengan akses internet.",
     "when": [
       [
@@ -167,7 +167,7 @@
     "id": "F12",
     "name": "Akses pembanding",
     "question": "Apakah perangkat lain bisa membuka kedua situs tersebut melalui Wi-Fi yang sama?",
-    "help": "Gunakan perangkat lain yang sudah terhubung. Matikan data seluler. Jika hasil campuran, pilih tidak dapat memastikan.",
+    "help": "Gunakan perangkat lain yang sudah terhubung. Matikan data seluler. Jika hasil campuran, pilih Belum dicek (atau Tidak bisa dicek jika pemeriksaan tidak tersedia).",
     "why": "Menentukan apakah masalah juga dialami perangkat lain.",
     "when": [
       [
@@ -201,7 +201,7 @@
     "id": "F14",
     "name": "Login jaringan",
     "question": "Apakah muncul halaman login jaringan yang belum diselesaikan?",
-    "help": "Perhatikan pemberitahuan masuk ke jaringan atau halaman resmi login. Jika ragu, pilih tidak dapat memastikan.",
+    "help": "Perhatikan pemberitahuan masuk ke jaringan atau halaman resmi login. Jika ragu, pilih Belum dicek (atau Tidak bisa dicek jika pemeriksaan tidak tersedia).",
     "why": "Membedakan kebutuhan login jaringan dari masalah perangkat atau router.",
     "when": [
       [
@@ -216,7 +216,7 @@
     "id": "F15",
     "name": "Browser pembanding",
     "question": "Apakah kedua situs yang gagal bisa dibuka dengan browser lain pada laptop yang sama?",
-    "help": "Gunakan browser lain yang sudah terpasang, dengan jaringan yang sama. Jika hasil campuran, pilih tidak dapat memastikan.",
+    "help": "Gunakan browser lain yang sudah terpasang, dengan jaringan yang sama. Jika hasil campuran, pilih Belum dicek (atau Tidak bisa dicek jika pemeriksaan tidak tersedia).",
     "why": "Memeriksa apakah gangguan mungkin terbatas pada browser awal.",
     "when": [
       [

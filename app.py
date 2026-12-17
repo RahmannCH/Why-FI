@@ -2,7 +2,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import argparse, json, mimetypes, threading, webbrowser
-from engine import load_knowledge, validate_knowledge, infer, next_question_info
+from engine import load_knowledge, validate_knowledge, evaluate
 # Vercel Python memakai app.py sebagai entrypoint; handler melayani aset dan API.
 
 ROOT=Path(__file__).resolve().parent
@@ -20,17 +20,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         from urllib.parse import urlparse,parse_qs; _u=urlparse(self.path); path=parse_qs(_u.query).get('route',[_u.path])[0]
         if path=='/api/knowledge': return self.json(200,{**KB,'cases':CASES})
-        p=ROOT/'static'/ASSETS.get(path,'index.html'); typ=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
+        if path not in ASSETS: return self.json(404,{'error':'Rute tidak ditemukan.'})
+        p=ROOT/'static'/ASSETS[path]; typ=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
         self.send_data(200,p.read_bytes(),typ+('; charset=utf-8' if typ.startswith('text/') or p.suffix=='.js' else ''))
     def do_POST(self):
+        from urllib.parse import urlparse
+        if urlparse(self.path).path != '/api/infer': return self.json(404, {'error':'Rute tidak ditemukan.'})
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=32768: raise ValueError('Ukuran permintaan tidak valid.')
-            payload=json.loads(self.rfile.read(n)); answers=payload.get('answers',{}); flow=payload.get('flow','general')
-            if flow not in KB['flows']: raise ValueError('Alur tidak valid.')
-            result=infer(answers,KB)
-            info={'next':None,'why_dynamic':None,'stop_reason':result.get('stop_reason')} if result['status']=='invalid' else next_question_info(answers,flow,KB); result.update({k:info.get(k) for k in ('next','why_dynamic','stop_reason')})
-            return self.json(200,result)
+            payload=json.loads(self.rfile.read(n))
+            if not isinstance(payload,dict): raise ValueError('Permintaan tidak valid.')
+            return self.json(200,evaluate(payload.get('answers',{}),payload.get('flow','general'),KB))
         except (ValueError,TypeError,AttributeError,UnicodeError): return self.json(400,{'error':'Permintaan tidak valid. Periksa jawaban.'})
 
 if __name__=='__main__':

@@ -1,0 +1,49 @@
+{
+  "baseline_commit": "a931729145bd273f0d67d3f7eb7f3247a2ce1b19",
+  "status": "local_candidate_not_deployed",
+  "unchanged": [
+    ".gitignore",
+    "knowledge/conclusions.json",
+    "knowledge/flows.json",
+    "knowledge/rules.json",
+    "knowledge/sources.json",
+    "requirements.txt",
+    "run.bat",
+    "static/favicon.svg",
+    "static/index.html",
+    "tests/cases.json",
+    "vercel.json"
+  ],
+  "changed": [
+    "README.md",
+    "api/index.py",
+    "app.py",
+    "docs/CF_SELEKTIF.md",
+    "docs/DESIGN.md",
+    "docs/KNOWLEDGE.md",
+    "docs/QA.md",
+    "docs/case-results.json",
+    "docs/test-results.txt",
+    "engine.py",
+    "knowledge/constraints.json",
+    "knowledge/facts.json",
+    "static/app.js",
+    "static/style.css",
+    "tests/test_engine.py"
+  ],
+  "added": [
+    "docs/CHANGELOG_V1.3.md",
+    "docs/baseline-v12-test-results.txt",
+    "docs/browser-test-results.txt",
+    "docs/http-test-results.txt",
+    "docs/preview-consult-v13.png",
+    "docs/preview-home-v13.png",
+    "docs/preview-how-v13.png",
+    "docs/preview-mobile-result-v13.png",
+    "docs/preview-result-v13.png",
+    "tests/test_cf_revision.py",
+    "tools/README.md",
+    "tools/qa_web.py"
+  ],
+  "note": "Manifest generated before manifest file itself; source ZIP original untouched."
+}

@@ -1,0 +1,3 @@
+# QA opsional browser
+
+Runtime Why-FI tidak membutuhkan paket tambahan. Script QA `qa_web.py` opsional untuk pengembang, membutuhkan Python Playwright dan Chromium. Gunakan `CHROMIUM_PATH` bila executable berbeda. Dari root project jalankan `python tools/qa_web.py`. Script menyalakan kedua handler HTTP pada port loopback sementara, menguji endpoint, dan mencoba Chromium. Jika akses langsung ditolak, harness memuat sumber asli dengan bridge fetch ke HTTP lokal. Script menulis bukti baru di `docs/`; jangan jalankan pada arsip bukti yang ingin dipertahankan. Tes utama stdlib: `python -m unittest discover -s tests -v`.

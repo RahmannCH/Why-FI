@@ -236,19 +236,6 @@
   {
     "premises": [
       {
-        "fact": "F08",
-        "value": "N"
-      },
-      {
-        "fact": "F09",
-        "value": "Y"
-      }
-    ],
-    "message": "Pengaruh jarak hanya diperiksa jika sinyal terlihat lemah."
-  },
-  {
-    "premises": [
-      {
         "fact": "F02",
         "value": "N"
       },
@@ -258,19 +245,6 @@
       }
     ],
     "message": "Pengaruh jarak tidak dapat diperiksa jika jaringan tujuan tidak terlihat."
-  },
-  {
-    "premises": [
-      {
-        "fact": "F08",
-        "value": "N"
-      },
-      {
-        "fact": "F10",
-        "value": "Y"
-      }
-    ],
-    "message": "Kestabilan sebagai indikasi kualitas sinyal hanya diperiksa jika sinyal terlihat lemah."
   },
   {
     "premises": [
@@ -392,19 +366,6 @@
   {
     "premises": [
       {
-        "fact": "F08",
-        "value": "N"
-      },
-      {
-        "fact": "F09",
-        "value": "N"
-      }
-    ],
-    "message": "Pengaruh jarak hanya diperiksa jika sinyal terlihat lemah."
-  },
-  {
-    "premises": [
-      {
         "fact": "F02",
         "value": "N"
       },
@@ -414,19 +375,6 @@
       }
     ],
     "message": "Pengaruh jarak tidak dapat diperiksa jika jaringan tujuan tidak terlihat."
-  },
-  {
-    "premises": [
-      {
-        "fact": "F08",
-        "value": "N"
-      },
-      {
-        "fact": "F10",
-        "value": "N"
-      }
-    ],
-    "message": "Kestabilan sebagai indikasi kualitas sinyal hanya diperiksa jika sinyal terlihat lemah."
   },
   {
     "premises": [

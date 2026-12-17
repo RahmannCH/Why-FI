@@ -1,7 +1,6 @@
 [
   {
     "id": "T01",
-    "title": "Wi-Fi tidak ditemukan",
     "answers": {
       "F01": "Y",
       "F02": "N"
@@ -9,28 +8,34 @@
     "expected": [
       "K01"
     ],
-    "status": "diagnosed",
+    "status_expected": "diagnosed",
+    "actual": [
+      [
+        "K01",
+        0.56
+      ]
+    ],
+    "findings": [
+      [
+        "I01",
+        0.8
+      ]
+    ],
+    "status_actual": "diagnosed",
+    "trace": [
+      "R02",
+      "R03"
+    ],
     "sources": [
       "S01",
       "S02"
     ],
     "reason": "Jaringan tujuan tidak terlihat, sehingga ketersediaan dan jangkauan perlu diperiksa.",
-    "actual": [
-      "K01"
-    ],
-    "actual_status": "diagnosed",
-    "findings": [
-      "I01"
-    ],
-    "trace": [
-      "R02",
-      "R03"
-    ],
-    "pass": true
+    "next": "F03",
+    "kb_hash": "19da9a8a4dd6da6b965073dde8832d9696dc61a30d2badabcf742652c299670b"
   },
   {
     "id": "T02",
-    "title": "Kata sandi tidak sesuai",
     "answers": {
       "F01": "Y",
       "F02": "Y",
@@ -40,58 +45,73 @@
     "expected": [
       "K02"
     ],
-    "status": "diagnosed",
-    "sources": [
-      "S01",
-      "S02"
-    ],
-    "reason": "Jaringan tersedia tetapi proses menyambung gagal dan pesan kredensial muncul.",
+    "status_expected": "diagnosed",
     "actual": [
-      "K02"
+      [
+        "K02",
+        0.8964
+      ]
     ],
-    "actual_status": "diagnosed",
     "findings": [
-      "I02"
+      [
+        "I02",
+        0.9
+      ]
     ],
+    "status_actual": "diagnosed",
     "trace": [
       "R05",
       "R07",
       "R06"
     ],
-    "pass": true
+    "sources": [
+      "S01",
+      "S02"
+    ],
+    "reason": "Jaringan tersedia tetapi proses menyambung gagal dan pesan kredensial muncul.",
+    "next": "F08",
+    "kb_hash": "19da9a8a4dd6da6b965073dde8832d9696dc61a30d2badabcf742652c299670b"
   },
   {
     "id": "T03",
-    "title": "Sinyal lemah",
     "answers": {
+      "F01": "Y",
+      "F02": "Y",
+      "F05": "Y",
       "F08": "Y",
       "F10": "Y"
     },
     "expected": [
       "K03"
     ],
-    "status": "diagnosed",
-    "sources": [
-      "S03",
-      "S04"
-    ],
-    "reason": "Sinyal lemah disertai gangguan berulang mendukung pemeriksaan jangkauan.",
+    "status_expected": "diagnosed",
     "actual": [
-      "K03"
+      [
+        "K03",
+        0.63
+      ]
     ],
-    "actual_status": "diagnosed",
     "findings": [
-      "I03"
+      [
+        "I03",
+        0.9
+      ]
     ],
+    "status_actual": "diagnosed",
     "trace": [
       "R10",
       "R11"
     ],
-    "pass": true
+    "sources": [
+      "S03",
+      "S04"
+    ],
+    "reason": "Laptop tersambung, sinyal lemah, dan gangguan berulang mendukung pemeriksaan jangkauan.",
+    "next": "F11",
+    "kb_hash": "19da9a8a4dd6da6b965073dde8832d9696dc61a30d2badabcf742652c299670b"
   },
   {
     "id": "T04",
-    "title": "Gangguan pada laptop",
     "answers": {
       "F05": "Y",
       "F11": "N",
@@ -101,28 +121,34 @@
     "expected": [
       "K04"
     ],
-    "status": "diagnosed",
+    "status_expected": "diagnosed",
+    "actual": [
+      [
+        "K04",
+        0.72
+      ]
+    ],
+    "findings": [
+      [
+        "I04",
+        0.8
+      ]
+    ],
+    "status_actual": "diagnosed",
+    "trace": [
+      "R12",
+      "R15"
+    ],
     "sources": [
       "S01",
       "S06"
     ],
     "reason": "Perangkat pembanding berfungsi pada jaringan yang sama; fokus pemeriksaan pada laptop atau aplikasi.",
-    "actual": [
-      "K04"
-    ],
-    "actual_status": "diagnosed",
-    "findings": [
-      "I04"
-    ],
-    "trace": [
-      "R12",
-      "R15"
-    ],
-    "pass": true
+    "next": "F15",
+    "kb_hash": "19da9a8a4dd6da6b965073dde8832d9696dc61a30d2badabcf742652c299670b"
   },
   {
     "id": "T05",
-    "title": "Gangguan jaringan bersama",
     "answers": {
       "F05": "Y",
       "F11": "N",
@@ -133,29 +159,35 @@
     "expected": [
       "K05"
     ],
-    "status": "diagnosed",
+    "status_expected": "diagnosed",
+    "actual": [
+      [
+        "K05",
+        0.76
+      ]
+    ],
+    "findings": [
+      [
+        "I04",
+        0.8
+      ]
+    ],
+    "status_actual": "diagnosed",
+    "trace": [
+      "R12",
+      "R16"
+    ],
     "sources": [
       "S01",
       "S05",
       "S06"
     ],
     "reason": "Akses pada perangkat pembanding juga gagal dan browser lain tidak membantu; periksa jaringan bersama.",
-    "actual": [
-      "K05"
-    ],
-    "actual_status": "diagnosed",
-    "findings": [
-      "I04"
-    ],
-    "trace": [
-      "R12",
-      "R16"
-    ],
-    "pass": true
+    "next": "F08",
+    "kb_hash": "19da9a8a4dd6da6b965073dde8832d9696dc61a30d2badabcf742652c299670b"
   },
   {
     "id": "T06",
-    "title": "Bukti belum mencukupi",
     "answers": {
       "F05": "Y",
       "F11": "N",
@@ -165,20 +197,24 @@
       "F13": "U"
     },
     "expected": [],
-    "status": "partial",
+    "status_expected": "partial",
+    "actual": [],
+    "findings": [
+      [
+        "I04",
+        0.8
+      ]
+    ],
+    "status_actual": "partial",
+    "trace": [
+      "R12"
+    ],
     "sources": [
       "S01",
       "S06"
     ],
     "reason": "Akses gagal tetapi bukti pembanding belum tersedia; hanya I04 dapat disimpulkan.",
-    "actual": [],
-    "actual_status": "partial",
-    "findings": [
-      "I04"
-    ],
-    "trace": [
-      "R12"
-    ],
-    "pass": true
+    "next": "F08",
+    "kb_hash": "19da9a8a4dd6da6b965073dde8832d9696dc61a30d2badabcf742652c299670b"
   }
 ]

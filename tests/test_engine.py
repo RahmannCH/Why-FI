@@ -140,7 +140,7 @@ class EngineTests(unittest.TestCase):
             {'F01': 'Y', 'F02': 'Y', 'F05': 'N', 'F06': 'Y'}, KB
         )
         self.assertNotIn('F07', password['missing'])
-        self.assertEqual(password['missing'], [])
+        self.assertEqual(password['missing'], ['F08'])  # kandidat sinyal tambahan dapat relevan
 
         partial = infer(CASES[5]['answers'], KB)
         self.assertTrue({'F12', 'F15'} <= set(partial['missing']))
@@ -158,10 +158,10 @@ class EngineTests(unittest.TestCase):
         )
 
     def test_next_question_exact_scenario_simulation(self):
-        # Contoh audit: sesudah pesan kata sandi, F07 tidak mengubah hasil.
+        # F07 tidak mengubah hasil kata sandi; F08 boleh membedakan kandidat sinyal.
         password = {'F01': 'Y', 'F02': 'Y', 'F05': 'N', 'F06': 'Y'}
         self.assertNotEqual(next_question(password, 'connect', KB), 'F07')
-        self.assertIsNone(next_question(password, 'connect', KB))
+        self.assertEqual(next_question(password, 'connect', KB), 'F08')
 
         # Contoh audit: sesudah sinyal lemah membaik dekat router, F01
         # tidak ditanyakan karena nilainya tersirat dan tidak mengubah hasil.
@@ -204,7 +204,7 @@ class EngineTests(unittest.TestCase):
             {'F01': 'Y', 'F02': 'N', 'F03': 'N'}, 'missing', KB
         )
         self.assertIsNone(stopped['next'])
-        self.assertIn('tidak berubah', stopped['stop_reason'])
+        self.assertIn('Tidak ada pertanyaan baru', stopped['stop_reason'])
 
     def test_cannot_check_stop_reason(self):
         answers = {'F05': 'Y', 'F11': 'N', 'F14': 'C', 'F08': 'N'}
@@ -259,9 +259,7 @@ class EngineTests(unittest.TestCase):
             {'F05': 'Y', 'F06': 'N'},
             {'F05': 'Y', 'F07': 'N'},
             # F09 dan F10 memerlukan konteks sinyal dan sambungan.
-            {'F08': 'N', 'F09': 'Y'},
             {'F02': 'N', 'F09': 'Y'},
-            {'F08': 'N', 'F10': 'Y'},
             {'F05': 'N', 'F10': 'Y'},
             {'F02': 'N', 'F10': 'Y'},
             # F11 memerlukan laptop tersambung.
@@ -417,8 +415,10 @@ class EngineTests(unittest.TestCase):
             {'F01': 'Y', 'F02': 'Y', 'F05': 'Y', 'F08': 'YR', 'F10': 'YR'}, KB
         )
         self.assertEqual(ids(result), ['K03'])
-        self.assertEqual(result['primary']['cf_percent'], 44)
-        self.assertEqual(result['primary']['strength'], 'lemah')
+        self.assertIsNone(result['primary'])
+        self.assertEqual(result['top_candidate']['cf_percent'], 44)
+        self.assertEqual(result['top_candidate']['strength'], 'lemah')
+        self.assertFalse(result['top_candidate']['is_primary'])
         self.assertEqual(result['status'], 'partial')
 
     def test_cf_ranked_multiple_conclusions(self):
@@ -441,9 +441,9 @@ class EngineTests(unittest.TestCase):
         )
         self.assertEqual(password['primary']['cf_percent'], 90)
         self.assertEqual(password['primary']['strength'], 'kuat')
-        self.assertIsNone(next_question(
+        self.assertEqual(next_question(
             {'F01': 'Y', 'F02': 'Y', 'F05': 'N', 'F06': 'Y'}, 'connect', KB
-        ))
+        ), 'F08')
 
     def test_cf_sensitivity_uncertain_weight(self):
         import engine
@@ -483,10 +483,12 @@ class EngineTests(unittest.TestCase):
             for conclusion in KB['conclusions']
             if conclusion['kind'] == 'final'
         }
+        from engine import _prepare, _core
+        prepared = _prepare(KB)
         checked = 0
         for values in itertools.product(('Y', 'N'), repeat=len(fact_ids)):
             answers = dict(zip(fact_ids, values))
-            result = infer(answers, KB)
+            result = _core(answers, prepared)
             checked += 1
             if result['status'] not in {
                 'diagnosed', 'partial', 'undetermined', 'invalid'

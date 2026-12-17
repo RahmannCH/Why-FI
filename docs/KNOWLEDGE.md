@@ -12,8 +12,8 @@ Formalisasi aturan dari panduan teknis resmi, bukan kutipan langsung. Validasi k
 | R06 | I02=Y | K02 | S01 | Sambungan gagal merupakan alasan untuk memeriksa proses penyambungan. |
 | R07 | I02=Y AND F06=Y | K02 | S01, S02 | Pesan kata sandi salah memberi bukti tambahan tentang kendala autentikasi. |
 | R08 | I02=Y AND F07=Y AND F06=N | K04 | S01, S06 | Perangkat lain dapat menyambung, sementara laptop gagal tanpa pesan kata sandi salah. Pemeriksaan laptop masuk akal. |
-| R09 | F08=Y AND F09=Y | I03 | S03 | Sinyal rendah disertai perbaikan saat mendekati router mendukung dugaan gangguan jangkauan. |
-| R10 | F08=Y AND F10=Y | I03 | S03, S04 | Sinyal rendah bersamaan dengan gangguan berulang mendukung pemeriksaan kualitas sinyal. |
+| R09 | F02=Y AND F08=Y AND F09=Y | I03 | S03 | Sinyal rendah disertai perbaikan saat mendekati router mendukung dugaan gangguan jangkauan. |
+| R10 | F05=Y AND F08=Y AND F10=Y | I03 | S03, S04 | Sinyal rendah bersamaan dengan gangguan berulang mendukung pemeriksaan kualitas sinyal. |
 | R11 | I03=Y | K03 | S03 | Temuan kualitas sinyal mengarah pada pemeriksaan jarak dan penghalang. |
 | R12 | F05=Y AND F11=N | I04 | S01, S05 | Sambungan Wi-Fi berhasil tetapi kedua situs gagal dibuka. |
 | R13 | I04=Y AND F14=Y | K02 | S05 | Halaman login belum diselesaikan dapat membatasi akses internet. |
@@ -68,10 +68,12 @@ flowchart LR
   F06[F06] -->|N| R08
   R08 --> K04[K04]
   R09{R09}
+  F02[F02] -->|Y| R09
   F08[F08] -->|Y| R09
   F09[F09] -->|Y| R09
   R09 --> I03[I03]
   R10{R10}
+  F05[F05] -->|Y| R10
   F08[F08] -->|Y| R10
   F10[F10] -->|Y| R10
   R10 --> I03[I03]
@@ -115,3 +117,7 @@ Kode sumber pengetahuan juga terdapat di JSON.
 ## CF selektif v1.2
 
 Opsi ragu hanya F08, F09, F10. Kandidat CF minimal 35 persen ditampilkan berperingkat, diagnosis utama minimal 50 persen, label kuat mulai 75 persen. Detail tabel, rumus, contoh hitung, dan sensitivitas di docs/CF_SELEKTIF.md.
+
+## Catatan verifikasi
+
+Kode 17 aturan, enam sumber, empat temuan antara dan lima kesimpulan akhir sama dengan v1.2. R14 adalah formalisasi pemeriksaan browser pembanding; penguatan sumber eksplisit dan validasi kelompok masih diperlukan. I03 adalah temuan antara, sedangkan K03 adalah kesimpulan akhir meski nama keduanya sama. Tidak ada klaim bobot CF berasal dari Microsoft atau Google.

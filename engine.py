@@ -1,7 +1,7 @@
 """Generic deterministic production-rule engine.
 
 Nilai jawaban:
-Y = Ya yakin, N = Tidak yakin, YR = Ya tapi ragu, NR = Tidak tapi ragu,
+Y = Ya yakin, N = Tidak (yakin bahwa tidak), YR = Ya tapi ragu, NR = Tidak tapi ragu,
 U = belum dicek, C = tidak bisa dicek, A = tidak berlaku.
 YR dan NR hanya sah untuk fakta ambigu. Nilai U, C, dan A tidak pernah
 dianggap Tidak. CF fakta yakin 1,0, ragu 0,7, belum tahu 0.
@@ -12,6 +12,7 @@ simulasi skenario jawaban atas basis pengetahuan yang diberikan.
 """
 from pathlib import Path
 import hashlib
+from functools import lru_cache
 import json
 
 ROOT = Path(__file__).resolve().parent
@@ -116,8 +117,9 @@ def _parse_when(fact):
 
 def _prepare(kb):
     cache_key = id(kb)
+    kb_hash = _kb_hash(kb)
     cached = _PREPARED_CACHE.get(cache_key)
-    if cached is not None and cached['kb'] is kb:
+    if cached is not None and cached['kb'] is kb and cached['kb_hash'] == kb_hash:
         return cached
     if len(_PREPARED_CACHE) >= 8:
         _PREPARED_CACHE.clear()
@@ -190,7 +192,6 @@ def _prepare(kb):
         )
         constraints.append({'premises': premises, 'original': constraint})
 
-    kb_hash = _kb_hash(kb)
     prepared = {
         'kb': kb,
         'kb_hash': kb_hash,
@@ -261,13 +262,19 @@ def validate_knowledge(kb):
     for node in graph:
         visit(node, set())
 
+    constraint_signatures = set()
     for constraint in kb.get('constraints') or []:
         if not constraint.get('premises') or any(
             premise['fact'] not in facts or premise['value'] not in ('Y', 'N')
             for premise in constraint['premises']
         ):
             raise ValueError('Invalid constraint')
+        pairs = [(p['fact'], p['value']) for p in constraint['premises']]
+        if len({f for f, _v in pairs}) != len(pairs) or frozenset(pairs) in constraint_signatures:
+            raise ValueError('Duplicate or contradictory constraint')
+        constraint_signatures.add(frozenset(pairs))
 
+    nav_graph = {f: set() for f in facts}
     for fact in kb.get('facts') or []:
         if 'ambiguous' in fact and not isinstance(fact['ambiguous'], bool):
             raise ValueError('Invalid ambiguous flag')
@@ -277,9 +284,14 @@ def validate_knowledge(kb):
                 if (
                     dependency not in facts
                     or dependency == fact['id']
-                    or not set(values.split('|')) <= set(ANSWER_VALUES)
+                    or not set(values.split('|')) <= {'Y', 'N', 'U', 'C', 'A'}
                 ):
                     raise ValueError('Invalid navigation condition')
+                nav_graph[fact['id']].add(dependency)
+    def visit_nav(node, path):
+        if node in path: raise ValueError('Cyclic navigation')
+        for dependency in nav_graph[node]: visit_nav(dependency, path | {node})
+    for node in nav_graph: visit_nav(node, set())
 
     for flow in (kb.get('flows') or {}).values():
         if len(flow.get('order') or []) != len(facts) or set(flow['order']) != facts:
@@ -324,7 +336,7 @@ def _compute_cf(fired_rules, answers, prepared):
                     cf = _answer_cf(answers.get(fact))
                 else:
                     cf = conclusion_cf.get(fact, 0.0)
-                premise_cfs.append({'fact': fact, 'value': value, 'cf': round(cf, 4)})
+                premise_cfs.append({'fact': fact, 'value': value, 'answer': answers.get(fact, 'derived'), 'cf': round(cf, 4)})
             weakest = min((item['cf'] for item in premise_cfs), default=0.0)
             new_contributions[rule['id']] = {
                 'rule': rule['id'],
@@ -346,6 +358,19 @@ def _compute_cf(fired_rules, answers, prepared):
         contributions = new_contributions
         conclusion_cf = new_conclusion_cf
     return conclusion_cf, contributions
+
+
+def _combination_steps(target, contributions):
+    steps = []
+    combined = 0.0
+    for rule_id in sorted(contributions):
+        item = contributions[rule_id]
+        if item['conclusion'] != target:
+            continue
+        combined = round(_combine_cf(combined, item['contribution']), 4)
+        steps.append({'rule': rule_id, 'contribution': item['contribution'],
+                      'combined_cf': combined, 'combined_percent': round(combined * 100)})
+    return steps
 
 
 def _diagnoses_and_findings(memory, fired_rules, prepared, answers=None):
@@ -371,6 +396,7 @@ def _diagnoses_and_findings(memory, fired_rules, prepared, answers=None):
                 'cf': cf,
                 'cf_percent': round(cf * 100),
                 'strength': _cf_label(cf),
+                'cf_combination': _combination_steps(conclusion['id'], contributions),
                 'proof': [
                     {**rule['original'], 'cf_contribution': contributions.get(rule['id'])}
                     for rule in proof
@@ -417,9 +443,10 @@ def _diagnoses_and_findings(memory, fired_rules, prepared, answers=None):
             **conclusion,
             'cf': cf,
             'cf_percent': round(cf * 100),
+            'cf_display': format(cf * 100, '.2f').rstrip('0').rstrip('.') if _cf_label(cf) != _cf_label(round(cf * 100) / 100) else str(round(cf * 100)),
             'strength': _cf_label(cf),
             'strength_reason': (
-                f"CF {round(cf * 100)} persen masuk label {_cf_label(cf)} "
+                f"CF {cf * 100:.2f} persen masuk label {_cf_label(cf)} "
                 f"(kuat mulai {round(CF_STRONG_THRESHOLD * 100)} persen, "
                 f"sedang mulai {round(CF_DIAGNOSIS_THRESHOLD * 100)} persen, "
                 f"tampil mulai {round(CF_DISPLAY_THRESHOLD * 100)} persen)."
@@ -464,23 +491,28 @@ def _diagnoses_and_findings(memory, fired_rules, prepared, answers=None):
     diagnoses.sort(key=lambda diagnosis: diagnosis['_sort_key'])
     for index, diagnosis in enumerate(diagnoses, start=1):
         diagnosis['rank'] = index
-        diagnosis['role'] = 'primary' if index == 1 else 'alternative'
-        diagnosis['is_primary'] = index == 1
+        diagnosis['is_primary'] = index == 1 and diagnosis['cf'] >= CF_DIAGNOSIS_THRESHOLD
+        diagnosis['role'] = ('primary' if diagnosis['is_primary'] else 'leading_candidate' if index == 1 else 'alternative')
+        diagnosis['meets_diagnosis_threshold'] = diagnosis['cf'] >= CF_DIAGNOSIS_THRESHOLD
+        diagnosis['tied_with_leading'] = index > 1 and diagnosis['cf'] == diagnoses[0]['cf']
     return diagnoses, findings, below_threshold
 
 
 def _signature(status, diagnoses, findings):
+    """Perubahan bermakna: kandidat, kelas bukti, saran dan CF teratas.
+
+    Selisih kecil CF kandidat alternatif dalam kelas yang sama tidak
+    memperpanjang konsultasi. Urutan kandidat dan perpindahan kelas tetap diuji.
+    """
+    top = diagnoses[0] if diagnoses else None
     return (
         status,
-        diagnoses[0]['id'] if diagnoses else None,
-        # Relevansi pertanyaan dinilai dari diagnosis utama dan saran
-        # spesifiknya. Kandidat alternatif tambahan yang tidak dapat
-        # mengalahkan diagnosis utama tidak memaksa pertanyaan lanjutan.
-        (diagnoses[0]['id'],) if diagnoses else (),
-        tuple(finding['id'] for finding in findings) if not diagnoses else (),
-        ((diagnoses[0]['id'], tuple(sorted(diagnoses[0]['specific_advice']))),)
-        if diagnoses else (),
-        diagnoses[0]['cf_percent'] if diagnoses else None,
+        top['id'] if status == 'diagnosed' and top else None,
+        tuple(d['id'] for d in diagnoses),
+        tuple(f['id'] for f in findings) if not diagnoses else (),
+        tuple((d['id'], tuple(sorted(d['specific_advice']))) for d in diagnoses),
+        top['cf_percent'] if top else None,
+        tuple((d['id'], d['strength']) for d in diagnoses),
     )
 
 
@@ -522,7 +554,7 @@ def _core(answers, prepared):
             'trace': [],
             'fired_rules': [],
             'memory': memory,
-            'signature': ('invalid', None, (), (), (), None),
+            'signature': ('invalid', None, (), (), (), None, ()),
         }
 
     # Agenda forward chaining dipertahankan persis: specificity terbesar
@@ -569,19 +601,19 @@ def _core(answers, prepared):
 
 
 def _simulate(answers, prepared):
-    """Enumerasi skenario jawaban Y atau N untuk fakta yang masih pending.
+    """Enumerasi skenario jawaban yakin, ragu, atau ditunda untuk fakta pending.
 
     Fakta pending adalah fakta belum dijawab atau bernilai U. Dalam satu
-    skenario, fakta yang menjadi layak ditanyakan dijawab Y atau N,
+    skenario, fakta yang menjadi layak ditanyakan dijawab Y/N, YR/NR jika ambigu, atau U,
     sedangkan fakta yang tidak layak tetap tidak berlaku dalam skenario
     itu. Skenario yang melanggar constraint prasyarat dibuang. Nilai C
     dan A tetap tetap, sehingga tidak disimulasikan sebagai Ya atau Tidak.
     """
-    cache_key = (id(prepared['kb']), tuple(sorted(answers.items())))
+    cache_key = (id(prepared['kb']), prepared['kb_hash'], UNCERTAIN_CF, CF_DISPLAY_THRESHOLD, CF_DIAGNOSIS_THRESHOLD, CF_STRONG_THRESHOLD, tuple(sorted(answers.items())))
     cached = _SIMULATION_CACHE.get(cache_key)
     if cached is not None and cached['kb'] is prepared['kb']:
         return cached['summary']
-    if len(_SIMULATION_CACHE) >= 512:
+    if len(_SIMULATION_CACHE) >= 64:
         _SIMULATION_CACHE.clear()
 
     variables = [
@@ -591,22 +623,23 @@ def _simulate(answers, prepared):
     variable_set = set(variables)
     fixed = {
         fact: value for fact, value in answers.items()
-        if value in KNOWN_VALUES + UNKNOWN_VALUES
+        if value in KNOWN_VALUES + ('C', 'A')
     }
     assignment = {}
     signatures = set()
     signatures_by_variable = {
-        fact_id: {'Y': set(), 'N': set()} for fact_id in variables
+        fact_id: {v: set() for v in ('Y', 'N', 'YR', 'NR', 'U')} for fact_id in variables
     }
     fired_possible = set()
     completion_count = 0
     completions = []
+    signature_cache = {}
 
     def known_value(fact_id):
         if fact_id in fixed:
             return _base_value(fixed[fact_id])
         if fact_id in assignment:
-            return 'U' if assignment[fact_id] == 'X' else assignment[fact_id]
+            return 'A' if assignment[fact_id] == 'X' else _base_value(assignment[fact_id])
         if fact_id in variable_set:
             return None
         return answers.get(fact_id)
@@ -636,7 +669,7 @@ def _simulate(answers, prepared):
         values = dict(fixed)
         values = {fact: _base_value(value) for fact, value in values.items()}
         values.update({
-            fact: value for fact, value in assignment.items() if value in ('Y', 'N')
+            fact: _base_value(value) for fact, value in assignment.items() if value in KNOWN_VALUES
         })
         return any(
             all(values.get(fact) == value for fact, value in constraint['premises'])
@@ -647,7 +680,7 @@ def _simulate(answers, prepared):
         nonlocal completion_count
         for fact_id, value in assignment.items():
             state = eligibility_state(fact_id)
-            if value in ('Y', 'N') and state is not True:
+            if value in KNOWN_VALUES + ('U',) and state is not True:
                 return
             if value == 'X' and state is True:
                 return
@@ -656,28 +689,31 @@ def _simulate(answers, prepared):
             for fact, value in fixed.items() if value in KNOWN_VALUES
         }
         memory.update(
-            (fact, value) for fact, value in assignment.items() if value in ('Y', 'N')
+            (fact, _base_value(value)) for fact, value in assignment.items() if value in KNOWN_VALUES
         )
         memory, fired = _closure(memory, prepared)
         scenario_answers = dict(fixed)
         scenario_answers.update({
-            fact: value for fact, value in assignment.items() if value in ('Y', 'N')
+            fact: value for fact, value in assignment.items() if value in KNOWN_VALUES + ('U',)
         })
-        diagnoses, findings, _below = _diagnoses_and_findings(
-            memory, fired, prepared, scenario_answers
-        )
-        status = (
-            'diagnosed'
-            if diagnoses and diagnoses[0]['cf'] >= CF_DIAGNOSIS_THRESHOLD
-            else 'partial' if diagnoses or findings else 'undetermined'
-        )
-        signature = _signature(status, diagnoses, findings)
+        # Signature depends only on fired rules and certainty of their user premises.
+        # Opposing answers are audit metadata, not a numeric CF input.
+        relevant_facts = {f for r in fired for f in r['premise_facts']}
+        key = (tuple(sorted(r['id'] for r in fired)),
+               tuple(sorted(f for f in relevant_facts if scenario_answers.get(f) in ('YR','NR'))))
+        signature = signature_cache.get(key)
+        if signature is None:
+            diagnoses, findings, _below = _diagnoses_and_findings(memory, fired, prepared, scenario_answers)
+            status = ('diagnosed' if diagnoses and diagnoses[0]['cf'] >= CF_DIAGNOSIS_THRESHOLD
+                      else 'partial' if diagnoses or findings else 'undetermined')
+            signature = _signature(status, diagnoses, findings)
+            signature_cache[key] = signature
         completion_count += 1
         signatures.add(signature)
         completions.append((dict(assignment), signature))
         fired_possible.update(rule['id'] for rule in fired)
         for fact_id, value in assignment.items():
-            if value in ('Y', 'N'):
+            if value in KNOWN_VALUES + ('U',):
                 signatures_by_variable[fact_id][value].add(signature)
 
     def recurse(index):
@@ -686,12 +722,13 @@ def _simulate(answers, prepared):
             return
         fact_id = variables[index]
         state = eligibility_state(fact_id)
+        known_options = KNOWN_VALUES if prepared['prepared_facts'][fact_id]['ambiguous'] else ('Y', 'N')
         if state is True:
-            options = ('Y', 'N')
+            options = known_options + ('U',)
         elif state is False:
             options = ('X',)
         else:
-            options = ('Y', 'N', 'X')
+            options = known_options + ('U', 'X')
         for value in options:
             assignment[fact_id] = value
             if not has_conflict():
@@ -702,9 +739,9 @@ def _simulate(answers, prepared):
 
     implied_facts = {}
     for fact_id, value_sets in signatures_by_variable.items():
-        if value_sets['Y'] and not value_sets['N']:
+        if (value_sets['Y'] or value_sets['YR']) and not (value_sets['N'] or value_sets['NR']):
             implied_facts[fact_id] = 'Y'
-        elif value_sets['N'] and not value_sets['Y']:
+        elif (value_sets['N'] or value_sets['NR']) and not (value_sets['Y'] or value_sets['YR']):
             implied_facts[fact_id] = 'N'
 
     summary = {
@@ -736,10 +773,13 @@ def _is_eligible(fact_id, answers, prepared, implied_facts):
     return False
 
 
+@lru_cache(maxsize=8192)
 def _signature_diff(first, second):
     ranking_diff = len(set(first[2]) ^ set(second[2]))
     if set(first[2]) == set(second[2]) and first[2] != second[2]:
         ranking_diff += 1
+    first_strength, second_strength = dict(first[6]), dict(second[6])
+    ranking_diff += sum(first_strength[k] != second_strength[k] for k in first_strength.keys() & second_strength.keys())
     first_advice = {
         (diagnosis, advice)
         for diagnosis, advice_items in first[4]
@@ -754,7 +794,7 @@ def _signature_diff(first, second):
     # lalu status. Status ditaruh terakhir karena perubahan status hampir
     # selalu sudah tercermin pada perubahan diagnosis atau temuan.
     cf_diff = 0
-    if first[1] is not None and first[1] == second[1]:
+    if first[2] and second[2] and first[2][0] == second[2][0]:
         cf_diff = abs((first[5] or 0) - (second[5] or 0))
     return (
         1 if first[1] != second[1] else 0,
@@ -799,8 +839,9 @@ def _possible_summary(signatures):
             for _diagnosis, advice_items in signature[4]
             for advice in advice_items
         }),
+        'candidate_strengths': {k: sorted({strength for signature in signatures for cid, strength in signature[6] if cid == k}) for k in sorted({cid for signature in signatures for cid, _ in signature[6]})},
         'primary_cf_percent': sorted({
-            signature[5] for signature in signatures if signature[5] is not None
+            signature[5] for signature in signatures if signature[1] is not None and signature[5] is not None
         }),
     }
 
@@ -808,7 +849,8 @@ def _possible_summary(signatures):
 def _immediate_summary(core):
     return {
         'status': core['status'],
-        'primary': core['diagnoses'][0]['id'] if core['diagnoses'] else None,
+        'primary': core['diagnoses'][0]['id'] if core['status'] == 'diagnosed' else None,
+        'top_candidate': core['diagnoses'][0]['id'] if core['diagnoses'] else None,
         'diagnoses': [diagnosis['id'] for diagnosis in core['diagnoses']],
         'findings': [finding['id'] for finding in core['findings']],
         'specific_advice': {
@@ -817,7 +859,7 @@ def _immediate_summary(core):
         },
         'conflicts': core['conflicts'],
         'primary_cf_percent': (
-            core['diagnoses'][0]['cf_percent'] if core['diagnoses'] else None
+            core['diagnoses'][0]['cf_percent'] if core['status'] == 'diagnosed' else None
         ),
         'diagnoses_cf_percent': {
             diagnosis['id']: diagnosis['cf_percent']
@@ -827,87 +869,47 @@ def _immediate_summary(core):
 
 
 def _candidate_impact(fact_id, answers, prepared, core, simulation):
-    value_sets = simulation['signatures_by_variable'].get(
-        fact_id, {'Y': set(), 'N': set()}
-    )
-    impact = _set_impact(value_sets['Y'], value_sets['N'])
+    from itertools import combinations
+    options = KNOWN_VALUES if prepared['prepared_facts'][fact_id]['ambiguous'] else ('Y', 'N')
+    value_sets = simulation['signatures_by_variable'].get(fact_id, {})
+    impact = _ZERO_IMPACT
+    for left, right in combinations(options, 2):
+        impact = max(impact, _set_impact(value_sets.get(left, set()), value_sets.get(right, set())))
     paired = {}
     for assignment, signature in simulation.get('completions', []):
         value = assignment.get(fact_id)
-        if value not in ('Y', 'N'):
+        if value not in options:
             continue
-        key = tuple(sorted(
-            (fact, val) for fact, val in assignment.items() if fact != fact_id
-        ))
+        key = tuple(sorted((fact, val) for fact, val in assignment.items() if fact != fact_id))
         paired.setdefault(key, {})[value] = signature
     for values in paired.values():
-        if 'Y' in values and 'N' in values:
-            impact = max(impact, _signature_diff(values['Y'], values['N']))
-    immediate_cores = {
-        value: _core({**answers, fact_id: value}, prepared)
-        for value in ('Y', 'N')
-    }
-    valid_values = [
-        value for value in ('Y', 'N')
-        if immediate_cores[value]['status'] != 'invalid'
-    ]
-    if len(valid_values) == 2:
-        immediate_impact = _signature_diff(
-            immediate_cores['Y']['signature'],
-            immediate_cores['N']['signature'],
-        )
-    elif len(valid_values) == 1:
-        valid_signature = immediate_cores[valid_values[0]]['signature']
-        immediate_impact = (
-            _signature_diff(valid_signature, core['signature'])
-            if valid_signature != core['signature'] else _ZERO_IMPACT
-        )
-    else:
-        immediate_impact = _ZERO_IMPACT
-    impact = max(impact, immediate_impact)
-
-    yes_possible = _possible_summary(value_sets['Y'])
-    no_possible = _possible_summary(value_sets['N'])
+        for left, right in combinations(values.values(), 2):
+            impact = max(impact, _signature_diff(left, right))
+    immediate = {v: _core({**answers, fact_id: v}, prepared) for v in options}
+    valid = [v for v in options if immediate[v]['status'] != 'invalid']
+    for left, right in combinations(valid, 2):
+        impact = max(impact, _signature_diff(immediate[left]['signature'], immediate[right]['signature']))
+    if len(valid) == 1:
+        impact = max(impact, _signature_diff(immediate[valid[0]]['signature'], core['signature']))
+    # A direct answer may advance evidence even when all complete scenarios are similar.
+    for v in valid:
+        impact = max(impact, _signature_diff(immediate[v]['signature'], core['signature']))
+    branches = {v: {'immediate': _immediate_summary(immediate[v]),
+                    'possible': _possible_summary(value_sets.get(v, set()))} for v in options}
     relevant = impact != _ZERO_IMPACT
-    if not relevant:
-        candidates_distinguished = []
-        findings_distinguished = []
-    elif value_sets['Y'] and value_sets['N']:
-        candidates_distinguished = sorted(
-            set(yes_possible['diagnoses']) ^ set(no_possible['diagnoses'])
-        )
-        findings_distinguished = sorted(
-            set(yes_possible['findings']) ^ set(no_possible['findings'])
-        )
-    else:
-        # Satu nilai mustahil karena constraint. Kandidat yang dibedakan
-        # adalah kandidat baru pada nilai yang sah dibandingkan hasil kini.
-        possible = yes_possible if value_sets['Y'] else no_possible
-        candidates_distinguished = sorted(
-            set(possible['diagnoses'])
-            - {diagnosis['id'] for diagnosis in core['diagnoses']}
-        )
-        findings_distinguished = sorted(
-            set(possible['findings'])
-            - {finding['id'] for finding in core['findings']}
-        )
+    candidate_sets = [set(b['possible']['diagnoses']) for b in branches.values() if b['possible']['statuses']]
+    finding_sets = [set(b['possible']['findings']) for b in branches.values() if b['possible']['statuses']]
+    def distinguished(sets, current):
+        if not relevant or not sets: return []
+        if len(sets) == 1: return sorted(sets[0] - set(current))
+        return sorted(set.union(*sets) - set.intersection(*sets))
     return {
-        'fact': fact_id,
-        'impact': list(impact),
-        'impact_components': [
-            'primary', 'ranking', 'specific_advice', 'findings', 'status', 'cf'
-        ],
+        'fact': fact_id, 'impact': list(impact),
+        'impact_components': ['primary', 'ranking_and_strength', 'specific_advice', 'findings', 'status', 'cf'],
         'relevant': relevant,
-        'candidates_distinguished': candidates_distinguished,
-        'findings_distinguished': findings_distinguished,
-        'if_yes': {
-            'immediate': _immediate_summary(immediate_cores['Y']),
-            'possible': yes_possible,
-        },
-        'if_no': {
-            'immediate': _immediate_summary(immediate_cores['N']),
-            'possible': no_possible,
-        },
+        'candidates_distinguished': distinguished(candidate_sets, [d['id'] for d in core['diagnoses']]),
+        'findings_distinguished': distinguished(finding_sets, [f['id'] for f in core['findings']]),
+        'if_yes': branches['Y'], 'if_no': branches['N'], 'branches': branches,
     }
 
 
@@ -990,7 +992,7 @@ def _rule_audit(answers, prepared, core, simulation):
                 if more_specific and advice_already_present:
                     detail['damped_reason'] = (
                         'Aturan ini menyala, tetapi kesimpulan yang sama juga '
-                        'diturunkan oleh aturan yang lebih spesifik: '
+                        'diturunkan oleh aturan yang lebih spesifik; kontribusi CF aturan ini tetap dihitung. Aturan lain: '
                         + ', '.join(other['id'] for other in more_specific)
                         + '.'
                     )
@@ -1063,7 +1065,7 @@ def _rank_and_strength(core, simulation, cannot_check_relevant, hypothetical_sig
         signatures = {core['signature']}
     all_signatures = signatures | hypothetical_signatures
     primary_id = diagnoses[0]['id']
-    primary_stable = all(signature[1] == primary_id for signature in all_signatures)
+    primary_stable = bool(simulation and simulation['signatures']) and all(signature[1] == primary_id for signature in all_signatures)
     possible_primary = {
         signature[1] for signature in all_signatures if signature[1] is not None
     }
@@ -1076,8 +1078,10 @@ def _rank_and_strength(core, simulation, cannot_check_relevant, hypothetical_sig
             f"{diagnosis['_max_specificity']} premis, dan "
             f"{len(diagnosis['support_facts'])} fakta pendukung."
         )
-        if diagnosis['role'] == 'primary':
-            if len(diagnoses) == 1:
+        if diagnosis['rank'] == 1:
+            if any(d['tied_with_leading'] for d in diagnoses):
+                comparison = ' CF tertinggi setara dengan kandidat lain; urutan adalah pemecah seri.'
+            elif len(diagnoses) == 1:
                 comparison = ' Ini satu-satunya kandidat yang melewati ambang tampil saat ini.'
             else:
                 comparison = (
@@ -1085,15 +1089,16 @@ def _rank_and_strength(core, simulation, cannot_check_relevant, hypothetical_sig
                     'yang melewati ambang tampil.'
                 )
             diagnosis['rank_reason'] = base_reason + comparison
-            if primary_stable:
+            if primary_stable and diagnosis['is_primary']:
                 stability = (
-                    ' Diagnosis utama tetap pada semua skenario fakta yang '
-                    'masih dapat ditanyakan.'
+                    ' Peringkat teratas tetap pada skenario yang dimodelkan.'
                 )
+            elif any(sig[1] != core['signature'][1] for sig in all_signatures):
+                stability = ' Skenario jawaban lain masih dapat mengubah diagnosis utama atau statusnya.'
+            elif core['status'] != 'diagnosed':
+                stability = ' Kandidat tertinggi belum memenuhi ambang diagnosis utama.'
             else:
-                stability = (
-                    ' Skenario jawaban lain masih dapat mengganti diagnosis utama.'
-                )
+                stability = ' Stabilitas belum dapat dipastikan dari skenario yang dimodelkan.'
             diagnosis['strength_reason'] += stability
         else:
             gap = primary['cf_percent'] - diagnosis['cf_percent']
@@ -1101,6 +1106,8 @@ def _rank_and_strength(core, simulation, cannot_check_relevant, hypothetical_sig
                 f" Berada {gap} poin persen di bawah {primary_id} "
                 f"({primary['cf_percent']} persen)."
             )
+            if diagnosis['tied_with_leading']:
+                comparison = ' CF setara dengan kandidat teratas; urutan ditentukan oleh pemecah seri, bukan bukti lebih kuat.'
             diagnosis['rank_reason'] = base_reason + comparison
             if diagnosis['id'] in possible_primary:
                 diagnosis['strength_reason'] += (
@@ -1147,8 +1154,7 @@ def _stop_reason(core, missing, next_candidates, cannot_check_relevant):
         primary = core['diagnoses'][0]['id']
         cf = core['diagnoses'][0]['cf_percent']
         return (
-            f'Diagnosis utama {primary} dengan CF {cf} persen dan peringkatnya '
-            'tidak berubah pada skenario jawaban fakta yang masih dapat ditanyakan.'
+            f'Kandidat teratas {primary} (CF {cf} persen). Tidak ada pertanyaan baru yang memenuhi kriteria dampak; detail alternatif masih mungkin berubah.'
         )
     if core['findings']:
         return (
@@ -1168,7 +1174,7 @@ def _cf_method():
         'diagnosis_threshold_percent': round(CF_DIAGNOSIS_THRESHOLD * 100),
         'strong_threshold_percent': round(CF_STRONG_THRESHOLD * 100),
         'formula': 'CF aturan terpicu = CF premis terlemah x CF aturan; gabungan searah = CF1 + CF2 x (1 - CF1).',
-        'note': 'CF adalah keyakinan sistem pakar, bukan peluang statistik.',
+        'note': 'CF heuristik, bukan peluang statistik. Jalur bukti dapat saling bergantung; fakta yang tidak memenuhi jalur lain tidak mengurangi CF.',
     }
 
 
@@ -1210,6 +1216,7 @@ def _analyze(answers, kb):
             'conflicts': core['conflicts'],
             'diagnoses': [],
             'primary': None,
+            'top_candidate': None,
             'alternatives': [],
             'findings': [],
             'trace': [],
@@ -1304,18 +1311,21 @@ def _analyze(answers, kb):
         'possible_primary': possible['primary'],
         'possible_diagnoses': possible['diagnoses'],
         'possible_statuses': possible['statuses'],
+        'simulation_scope': 'Y/N, YR/NR untuk fakta ambigu, U sebagai penundaan; C/A yang sudah dijawab tetap. Bukan estimasi peluang.',
         'cannot_check_relevant': cannot_check_relevant,
         'cf_method': _cf_method(),
         'below_threshold_diagnoses': core.get('below_threshold', []),
         'ranked_cf_percent': {
             diagnosis['id']: diagnosis['cf_percent'] for diagnosis in diagnoses
         },
+        'evidence_dependency_note': 'Kontribusi searah dapat berbagi premis; bobot bukan kalibrasi empiris. Aturan teredam yang terpicu tetap menyumbang CF.',
     }
     result = {
         'status': core['status'],
         'conflicts': [],
         'diagnoses': diagnoses,
-        'primary': diagnoses[0] if diagnoses else None,
+        'primary': diagnoses[0] if core['status'] == 'diagnosed' else None,
+        'top_candidate': diagnoses[0] if diagnoses else None,
         'alternatives': diagnoses[1:],
         'findings': core['findings'],
         'trace': core['trace'],
@@ -1400,17 +1410,21 @@ def _why_dynamic(fact_id, analysis):
         possible_diagnoses = ', '.join(branch['possible']['diagnoses']) or 'belum ada'
         cf = immediate.get('primary_cf_percent')
         cf_text = f' dengan CF {cf} persen' if cf is not None else ''
+        current = ', '.join(f'{k} {v}%' for k,v in immediate['diagnoses_cf_percent'].items()) or 'belum ada'
+        strengths = '; '.join(f'{k}: {", ".join(v)}' for k,v in branch['possible']['candidate_strengths'].items()) or 'belum ada'
         return (
             f"Jika {label}, hasil langsung berstatus {immediate['status']} "
             f'dengan diagnosis utama {primary}{cf_text}. Pada skenario lanjutan, '
             f'diagnosis utama yang mungkin adalah {possible_primary}, dan '
-            f'diagnosis yang mungkin muncul adalah {possible_diagnoses}.'
+            f'diagnosis yang mungkin muncul adalah {possible_diagnoses}. '
+            f'Kandidat langsung: {current}. Kelas bukti skenario: {strengths}.'
         )
 
     text = ' '.join([
         opening,
         describe('Ya', info['if_yes']),
         describe('Tidak', info['if_no']),
+        *[describe(label, info['branches'][v]) for v, label in [('YR', 'Sepertinya ya'), ('NR', 'Sepertinya tidak')] if v in info['branches']],
     ])
     return {
         'fact': fact_id,
@@ -1420,12 +1434,13 @@ def _why_dynamic(fact_id, analysis):
         'impact': info['impact'],
         'if_yes': info['if_yes'],
         'if_no': info['if_no'],
+        'branches': info['branches'],
         'text': text,
     }
 
 
-def next_question_info(answers, flow, kb):
-    """Pilih pertanyaan berikutnya dari simulasi skenario yang eksak.
+def next_question_info(answers, flow, kb, *, _analysis=None):
+    """Pilih pertanyaan berikutnya dari simulasi skenario terdefinisi (termasuk ragu dan penundaan).
 
     Hanya fakta belum dijawab dan layak ditanyakan yang menjadi kandidat.
     Kandidat harus dapat mengubah status, diagnosis utama, peringkat,
@@ -1437,7 +1452,7 @@ def next_question_info(answers, flow, kb):
     prepared = _prepare(kb)
     if flow not in prepared['flows']:
         raise ValueError('Alur tidak valid.')
-    analysis = _analyze(answers, kb)
+    analysis = _analysis if _analysis is not None else _analyze(answers, kb)
     flow_order = prepared['flows'][flow].get('order') or []
     flow_index = {fact_id: index for index, fact_id in enumerate(flow_order)}
     candidates = sorted(
@@ -1490,3 +1505,12 @@ def next_question_info(answers, flow, kb):
 def next_question(answers, flow, kb):
     """Kompatibilitas lama: kembalikan kode fakta berikutnya atau None."""
     return next_question_info(answers, flow, kb)['next']
+
+
+def evaluate(answers, flow, kb):
+    """Respons web atomik dari satu analisis, untuk API lokal dan Vercel."""
+    if not isinstance(flow, str) or flow not in kb['flows']:
+        raise ValueError('Alur tidak valid.')
+    analysis = _analyze(answers, kb)
+    info = next_question_info(answers, flow, kb, _analysis=analysis)
+    return {**analysis['result'], **{k: info.get(k) for k in ('next', 'why_dynamic', 'stop_reason')}}

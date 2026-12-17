@@ -1,0 +1,21 @@
+Mode: harness Chromium dengan HTML/CSS/JS aktual dan bridge fetch ke server HTTP lokal aktual. Navigasi localhost diblokir administrator; bukan pengujian CSP browser atau produksi.
+PASS beranda aktual berhasil dirender
+PASS konsultasi membuka satu pertanyaan
+PASS fakta tegas tidak punya ragu
+PASS WHY dapat dibuka
+PASS T02 menampilkan 90% dan diagnosis utama
+PASS HOW menyajikan nilai 89,64%
+PASS API gagal: draft F06=N tetap tersimpan
+PASS API gagal: hasil terakhir masih 90%, diberi label draft belum dijalankan
+PASS retry inferensi menggunakan draft terbaru
+PASS 44% lemah tidak disebut diagnosis utama
+PASS kasus bercabang UI 72% dan 44%
+PASS result viewport 320px tanpa overflow halaman
+PASS result viewport 390px tanpa overflow halaman
+PASS result viewport 768px tanpa overflow halaman
+PASS result viewport 1024px tanpa overflow halaman
+PASS result viewport 1440px tanpa overflow halaman
+PASS basis pengetahuan tidak memuat identitas atau NIM
+PASS basis pengetahuan mobile tidak overflow halaman
+PASS tidak ada JavaScript pageerror
+Bukan pengujian produksi Vercel, Windows atau HP fisik.

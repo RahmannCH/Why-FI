@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
-from engine import load_knowledge, validate_knowledge, infer, next_question_info
+from engine import load_knowledge, validate_knowledge, evaluate
 
 KB = load_knowledge()
 validate_knowledge(KB)
@@ -21,6 +21,7 @@ class handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(data)
 
@@ -28,7 +29,7 @@ class handler(BaseHTTPRequestHandler):
         from urllib.parse import urlparse, parse_qs
         parsed = urlparse(self.path)
         path = parse_qs(parsed.query).get("route", [parsed.path])[0]
-        if path.startswith("/api/knowledge"):
+        if path == "/api/knowledge":
             return self._json(200, {**KB, "cases": CASES})
         assets = {"/": "index.html", "/style.css": "style.css", "/app.js": "app.js", "/favicon.svg": "favicon.svg"}
         if path in assets:
@@ -41,30 +42,24 @@ class handler(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(len(data)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", "default-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
             self.end_headers()
             self.wfile.write(data)
             return
-        path = "/"
-        f = ROOT / "static" / "index.html"
-        data = f.read_bytes()
-        self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
+        return self._json(404, {"error": "Rute tidak ditemukan."})
 
     def do_POST(self):
+        from urllib.parse import urlparse, parse_qs
+        parsed = urlparse(self.path)
+        path = parse_qs(parsed.query).get("route", [parsed.path])[0]
+        if path != "/api/infer":
+            return self._json(404, {"error": "Rute tidak ditemukan."})
         try:
             n = int(self.headers.get("Content-Length", "0"))
             if not 0 < n <= 32768:
                 raise ValueError("Ukuran permintaan tidak valid.")
             payload = json.loads(self.rfile.read(n))
-            answers = payload.get("answers", {})
-            flow = payload.get("flow", "general")
-            if flow not in KB["flows"]:
-                raise ValueError("Alur tidak valid.")
-            result = infer(answers, KB)
-            if result["status"] == "invalid":
-                result.update({"next": None, "why_dynamic": None})
-            else:
-                info = next_question_info(answers, flow, KB)
-                result.update({k: info.get(k) for k in ("next", "why_dynamic", "stop_reason")})
-            return self._json(200, result)
+            if not isinstance(payload, dict): raise ValueError("Permintaan tidak valid.")
+            return self._json(200, evaluate(payload.get("answers", {}), payload.get("flow", "general"), KB))
         except (ValueError, TypeError, AttributeError, UnicodeError):
             return self._json(400, {"error": "Permintaan tidak valid. Periksa jawaban."})

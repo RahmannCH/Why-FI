@@ -1,30 +1,28 @@
-# QA dan persiapan demo
+# QA Why-FI v1.3 (kandidat lokal)
 
-## Terverifikasi dalam lingkungan pembangunan
-- 10 metode unittest lulus; 6/6 skenario utama sesuai ekspektasi, 17/17 rule terpicu dalam suite utama + tambahan.
-- API HTTP: 4 aset statis dilayani (HTML/JS/CSS/SVG); enam skenario diuji melalui POST /api/infer; alur pertanyaan adaptif dan diagnosis alternatif saat F12 unknown berhasil; input ID tidak sah ditolak 400; konflik masukan ditampilkan sebagai invalid; akses file di luar daftar aset ditolak 404.
-- `node --check static/app.js` berhasil.
-- Browser Chromium tidak dapat membuka localhost (ERR_BLOCKED_BY_ADMINISTRATOR). Karena itu screenshot, tampilan responsif aktual, interaksi browser dan kesiapan Windows belum dinyatakan lolos.
+## Bukti eksekusi
 
-## Checklist sebelum UAS (jalankan di laptop sendiri)
-- [ ] Ekstrak ZIP, jalankan run.bat, pastikan beranda muncul.
-- [ ] Uji desktop dan ukuran jendela sempit; pastikan tidak ada overflow kecuali tabel pengetahuan yang dapat digulir.
-- [ ] Pilih keluhan internet; masukkan jawaban, buka HOW dan WHY.
-- [ ] Uji “Saya tidak bisa memastikan” pada F12; periksa pertanyaan jaringan alternatif dan hasil sementara.
-- [ ] Gunakan Kembali dan ubah jawaban; periksa hasil lama tidak terbawa.
-- [ ] Mode lengkap: jalankan keenam kasus, serta kasus spontan tanpa preset.
-- [ ] Uji keyboard (Tab, Enter, Space), fokus terlihat, dan pesan konflik.
-- [ ] Uji offline; source link memang memerlukan internet, tetapi engine dan UI tidak.
-- [ ] Ambil screenshot beranda, konsultasi, diagnosis/HOW, basis pengetahuan untuk laporan; jangan mengarang screenshot.
-- [ ] Verifikasi setiap rule dan sumber secara manual; validasi kasus nyata bila memungkinkan.
+- Baseline ZIP v1.2: 21/21 metode unittest lulus ulang, log `baseline-v12-test-results.txt`.
+- v1.3: 33/33 metode unittest lulus, log `test-results.txt`. 21 metode lama dipertahankan dengan perubahan ekspektasi yang dijelaskan di changelog, ditambah 12 metode. Pengujian biner dijalankan pada inti engine yang sama menggunakan basis pengetahuan yang sudah disiapkan, bukan membangun ulang hash untuk setiap vektor.
+- 32.143 vektor cabang yang sah (Y/N, ragu pada fakta ambigu, U/C jika layak, A jika tidak layak) diperiksa dengan `_core` aktual dan evaluator rekursif independen berbasis Decimal. Diagnosed 9.299, partial 21.906, undetermined 938, invalid 0. Seluruh 17 aturan terjangkau. Ini bukan enumerasi seluruh interaksi/semua kombinasi bebas.
+- 343 kombinasi F08/F09/F10 dalam konteks F01/F02/F05=Y: 18 diagnosed, 30 partial, 295 undetermined. Tidak ada perbedaan dengan evaluator independen.
+- 32.768 kombinasi Y/N tanpa A seluruhnya invalid. Ini uji penolakan constraint, bukan cakupan kasus sah.
+- 6 kasus utama dipertahankan; `case-results.json` memuat respons aktual API dan hash KB. T06 tidak menghasilkan diagnosis akhir meski pemeriksaan tambahan bisa tersedia.
+- 24 pemeriksaan HTTP: handler lokal dan handler Vercel diuji secara lokal, bukan deployment baru. Keenam respons sama; aset, rute, input tidak sah, dan konflik diuji.
+- 19 pemeriksaan Chromium: sumber HTML/CSS/JS asli dimuat pada harness dan fetch diarahkan ke API HTTP lokal aktual. Termasuk kegagalan API yang sengaja disimulasikan, retry, kandidat lemah, hasil bercabang, WHY/HOW, dan overflow halaman hasil pada lima viewport. Bukti di `browser-test-results.txt`. Navigasi localhost Chromium diblokir administrator. CSP aktual, deployment, HP fisik, dan Windows belum diuji.
+- Screenshot `preview-*-v13.png` adalah render program aktual di harness, bukan mockup atau screenshot produksi. Jangan gunakan sebagai bukti HP nyata.
 
-## Demo ringkas
-1. Buka basis pengetahuan dan tunjukkan JSON rule R12, R15 serta engine.py.
-2. Jalankan T04: F05=Y, F11=N, F12=Y, F14=N; hasil K04. Buka HOW untuk melihat R12 → I04 → R15 → K04.
-3. Jalankan T06: bukti pembanding tidak tersedia; temuan I04, tanpa diagnosis palsu.
-4. Terima kasus baru dosen dengan mode input lengkap. Gunakan fakta sesuai kasus; yang tidak disebutkan tetap belum diperiksa.
-5. Jelaskan specificity, pemisahan knowledge base, unknown, dan batasan sistem.
+## Pemeriksaan sebelum rilis
 
-## CF selektif v1.2
+- [ ] Uji salinan bersih di Windows: `py -3 app.py` atau `run.bat`.
+- [ ] Buka localhost di Chrome/Edge secara langsung dan cek console/CSP.
+- [ ] Uji HP fisik dan keyboard, fokus, aria-live, serta offline.
+- [ ] Konfirmasi domain Wi-Fi tidak bentrok, nomor kelompok dan anggota.
+- [ ] Verifikasi setiap rule bersama kelompok dan perkuat sumber R14.
+- [ ] Setujui PRD visual sebelum redesign menyeluruh.
+- [ ] Jalankan semua test setelah perubahan; ambil screenshot aktual versi final untuk laporan.
+- [ ] Persetujuan push dan deployment secara terpisah.
 
-Opsi ragu hanya F08, F09, F10. Kandidat CF minimal 35 persen ditampilkan berperingkat, diagnosis utama minimal 50 persen, label kuat mulai 75 persen. Detail tabel, rumus, contoh hitung, dan sensitivitas di docs/CF_SELEKTIF.md.
+## Demo singkat
+
+T04 memperlihatkan K04 72%, R12 → I04 → R15 → K04. T02 menunjukkan 89,64% yang dibulatkan 90% dan langkah penggabungan. Kasus bercabang menunjukkan K04 72% dan K03 44%; F09=Y menaikkan K03 menjadi 60,42% tanpa mengganti K04. T06 menunjukkan I04 80% tanpa diagnosis akhir. Gunakan mode lengkap untuk kasus spontan dosen. Jelaskan bahwa CF heuristik, bukan akurasi statistik.

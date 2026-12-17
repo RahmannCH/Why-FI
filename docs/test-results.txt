@@ -1,15 +1,40 @@
+test_alternative_crosses_strength_threshold (test_cf_revision.CFRevisionTests.test_alternative_crosses_strength_threshold) ... ok
+test_binary_space_is_not_valid_case_coverage (test_cf_revision.CFRevisionTests.test_binary_space_is_not_valid_case_coverage) ... ok
+test_cache_invalidated_on_knowledge_edit (test_cf_revision.CFRevisionTests.test_cache_invalidated_on_knowledge_edit) ... ok
+test_complete_branch_space_against_oracle (test_cf_revision.CFRevisionTests.test_complete_branch_space_against_oracle) ... BRANCH_SPACE {"counts": {"diagnosed": 9299, "partial": 21906, "undetermined": 938}, "rules": ["R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09", "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17"], "total": 32143}
+ok
+test_exact_main_values (test_cf_revision.CFRevisionTests.test_exact_main_values) ... ok
+test_navigation_cycle_and_duplicate_constraint (test_cf_revision.CFRevisionTests.test_navigation_cycle_and_duplicate_constraint) ... ok
+test_proof_exact_intermediate_and_ragu (test_cf_revision.CFRevisionTests.test_proof_exact_intermediate_and_ragu) ... ok
+test_ragu_directions_and_unknown_all_343 (test_cf_revision.CFRevisionTests.test_ragu_directions_and_unknown_all_343) ... AMBIGUOUS_343 {"diagnosed": 18, "partial": 30, "undetermined": 295}
+ok
+test_strong_signal_not_contradictory (test_cf_revision.CFRevisionTests.test_strong_signal_not_contradictory) ... ok
+test_tie_explained (test_cf_revision.CFRevisionTests.test_tie_explained) ... ok
+test_unknown_parent_can_be_resolved_in_simulation (test_cf_revision.CFRevisionTests.test_unknown_parent_can_be_resolved_in_simulation) ... ok
+test_weak_candidate_no_primary (test_cf_revision.CFRevisionTests.test_weak_candidate_no_primary) ... ok
 test_all_rules (test_engine.EngineTests.test_all_rules) ... ok
-test_contradictions (test_engine.EngineTests.test_contradictions) ... ok
+test_all_yes_no_space_is_sane (test_engine.EngineTests.test_all_yes_no_space_is_sane) ... ok
+test_audit_package (test_engine.EngineTests.test_audit_package) ... ok
+test_cannot_check_stop_reason (test_engine.EngineTests.test_cannot_check_stop_reason) ... ok
+test_cf_ranked_multiple_conclusions (test_engine.EngineTests.test_cf_ranked_multiple_conclusions) ... ok
+test_cf_sensitivity_uncertain_weight (test_engine.EngineTests.test_cf_sensitivity_uncertain_weight) ... ok
+test_contradictions_and_prerequisite_constraints (test_engine.EngineTests.test_contradictions_and_prerequisite_constraints) ... ok
 test_generic_engine (test_engine.EngineTests.test_generic_engine) ... ok
 test_knowledge_schema (test_engine.EngineTests.test_knowledge_schema) ... ok
+test_missing_only_relevant_eligible_facts (test_engine.EngineTests.test_missing_only_relevant_eligible_facts) ... ok
+test_next_question_exact_scenario_simulation (test_engine.EngineTests.test_next_question_exact_scenario_simulation) ... ok
 test_order_invariance_and_fresh_memory (test_engine.EngineTests.test_order_invariance_and_fresh_memory) ... ok
 test_question_flow (test_engine.EngineTests.test_question_flow) ... ok
+test_ranking_strength_and_support_facts (test_engine.EngineTests.test_ranking_strength_and_support_facts) ... ok
+test_rule_cf_table (test_engine.EngineTests.test_rule_cf_table) ... ok
+test_selective_uncertainty_only_ambiguous_facts (test_engine.EngineTests.test_selective_uncertainty_only_ambiguous_facts) ... ok
+test_signal_quality_needs_visible_or_connected_context (test_engine.EngineTests.test_signal_quality_needs_visible_or_connected_context) ... ok
 test_six_cases (test_engine.EngineTests.test_six_cases) ... ok
 test_specificity_and_duplicate_support (test_engine.EngineTests.test_specificity_and_duplicate_support) ... ok
 test_trace_and_proof (test_engine.EngineTests.test_trace_and_proof) ... ok
-test_unknown_and_empty (test_engine.EngineTests.test_unknown_and_empty) ... ok
+test_unknown_types_are_not_no (test_engine.EngineTests.test_unknown_types_are_not_no) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.004s
+Ran 33 tests in 26.511s
 
 OK

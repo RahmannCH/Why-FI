@@ -1,4 +1,4 @@
-# Certainty Factor Selektif Why-FI v1.2
+# Certainty Factor Selektif Why-FI v1.3 (kandidat lokal)
 
 Dokumen ini bahan bab metode dan pengujian laporan. CF adalah keyakinan sistem pakar, bukan peluang statistik dan bukan kepastian kerusakan.
 
@@ -24,7 +24,7 @@ Opsi ragu hanya diberikan pada fakta observasional subjektif. Fakta tegas cukup 
 | F14 Login jaringan | Tegas | Halaman login muncul atau tidak. |
 | F15 Browser pembanding | Tegas | Dua situs pada browser lain terbuka atau gagal. |
 
-Nilai jawaban: Y Ya yakin CF fakta 1,0. N Tidak yakin CF fakta 1,0 untuk arah tidaknya. YR Ya tapi ragu CF 0,7, hanya F08 F09 F10. NR Tidak tapi ragu CF 0,7, hanya F08 F09 F10. U belum dicek, C tidak bisa dicek, A tidak berlaku, ketiganya CF 0 dan tidak pernah dianggap Tidak. YR atau NR pada fakta tegas ditolak sebagai jawaban tidak valid.
+Nilai jawaban: Y Ya yakin CF fakta 1,0. N Tidak (yakin bahwa tidak) CF fakta 1,0 untuk arah tidaknya. YR Sepertinya ya CF 0,7, hanya F08 F09 F10. NR Sepertinya tidak CF 0,7, hanya F08 F09 F10. U belum dicek, C tidak bisa dicek, A tidak berlaku, ketiganya CF 0 dan tidak pernah dianggap Tidak. YR atau NR pada fakta tegas ditolak sebagai jawaban tidak valid.
 
 ## CF aturan
 
@@ -56,7 +56,7 @@ Kontribusi satu aturan yang terpicu adalah CF premis terlemah dikali CF aturan. 
 
 CF gabungan = CF1 + CF2 x (1 - CF1)
 
-Ambang tampil kandidat 35 persen. Semua kandidat yang melewati ambang tampil ditampilkan berperingkat CF tertinggi, lengkap fakta pendukung, fakta penentang, dan saran tiap kandidat. Ambang diagnosis utama 50 persen; di bawah itu hasil disebut temuan sementara, kandidat tetap ditampilkan sebagai opsi. Label bukti kuat mulai 75 persen, sedang mulai 50 persen, lemah di bawah 50 persen. Aturan berhenti simulasi memperhitungkan status, diagnosis utama, CF persen diagnosis utama, peringkat, temuan, dan saran spesifik; pertanyaan yang tidak dapat mengubahnya tidak diajukan.
+Ambang tampil kandidat 35 persen. Semua kandidat yang melewati ambang tampil ditampilkan berperingkat CF tertinggi, lengkap fakta pendukung, premis jalur aturan lain yang tidak terpenuhi, dan saran tiap kandidat. Ambang diagnosis utama 50 persen; di bawah itu hasil disebut temuan sementara, kandidat tetap ditampilkan sebagai opsi. Label bukti kuat mulai 75 persen, sedang mulai 50 persen, lemah di bawah 50 persen. Aturan berhenti mempertimbangkan status, diagnosis utama, CF kandidat teratas, daftar dan urutan kandidat, kelas kekuatan bukti, temuan saat belum ada kandidat, serta saran spesifik. Simulasi menggunakan Y/N, YR/NR pada fakta ambigu dan U sebagai penundaan. C/A yang telah diisi tetap. U tidak ditanyakan ulang secara otomatis. Selisih kecil CF alternatif dalam kelas yang sama tidak memperpanjang konsultasi.
 
 ## Contoh hitung manual beberapa kesimpulan
 
@@ -69,7 +69,7 @@ Kasus bercabang: F02 Ya, F05 Ya, F08 Ya tapi ragu, F10 Ya tapi ragu, F11 Tidak, 
 
 Hasil berperingkat: peringkat 1 K04 indikasi gangguan perangkat atau aplikasi CF 72 persen, peringkat 2 K03 indikasi gangguan kualitas sinyal CF 44 persen. Sistem tidak memaksa satu kesimpulan karena bukti memang bercabang.
 
-Contoh gabungan searah kasus kata sandi T02: I02 CF 0,90 dari R05. R06 kontribusi K02 = 0,90 x 0,70 = 0,63. R07 kontribusi = 0,90 x 0,80 = 0,72. Gabungan = 0,63 + 0,72 x (1 - 0,63) = 0,8964, tampil 90 persen, bukti kuat, konsultasi berhenti karena pertanyaan tersisa tidak mengubah diagnosis utama, CF, atau peringkat.
+Contoh gabungan searah kasus kata sandi T02: I02 CF 0,90 dari R05. R06 kontribusi K02 = 0,90 x 0,70 = 0,63. R07 kontribusi = 0,90 x 0,80 = 0,72. Gabungan = 0,63 + 0,72 x (1 - 0,63) = 0,8964, tampil 90 persen, bukti kuat, konsultasi dapat melanjutkan F08 untuk memeriksa alternatif kualitas sinyal; ini perubahan kebijakan stop pada v1.3, bukan perubahan CF K02.
 
 Enam kasus utama: T01 K01 56 persen, T02 K02 90 persen, T03 K03 63 persen, T04 K04 72 persen, T05 K05 76 persen, T06 temuan antara I04 80 persen tanpa diagnosis akhir karena bukti pembanding belum ada.
 
@@ -83,6 +83,10 @@ Kenapa hanya beberapa pertanyaan ada ragu? Karena ketidakpastian hanya dimodelka
 
 CF persen itu dari mana? CF fakta yakin 1,0, ragu 0,7, belum tahu 0. CF aturan dari kekhususan bukti, satu premis 0,70, dua premis 0,80, tiga premis 0,90, empat premis 0,95. Kontribusi premis terlemah kali CF aturan, gabungan searah CF1 + CF2 x (1 - CF1). HOW menampilkan hitungan tiap aturan.
 
-Apakah 72 persen berarti peluang rusak 72 persen? Bukan. Itu keyakinan sistem pakar berdasarkan aturan dan jawaban pengguna, bukan peluang statistik. Karena itu label kuat sedang lemah dan fakta pendukung penentang selalu ditampilkan bersama persen.
+Apakah 72 persen berarti peluang rusak 72 persen? Bukan. Itu keyakinan sistem pakar berdasarkan aturan dan jawaban pengguna, bukan peluang statistik. Karena itu label kuat sedang lemah dan bukti pendukung dan premis jalur lain yang tidak terpenuhi selalu ditampilkan bersama persen.
 
 Kenapa kesimpulan bisa lebih dari satu? Karena bukti dapat bercabang. Semua kandidat CF minimal 35 persen ditampilkan berperingkat dengan saran masing masing. Diagnosis utama minimal 50 persen, di bawah itu temuan sementara.
+
+## Batasan metodologis
+
+Bobot aturan berdasarkan jumlah premis adalah heuristik desain, bukan nilai empiris atau bobot yang disediakan sumber resmi. R06 dan R07 berbagi I02; R09 dan R10 berbagi F08. Penggabungan searah dapat memperkuat bukti yang berkorelasi. Rumus dipertahankan agar baseline tidak berubah; fakta yang tidak memenuhi jalur lain tidak mengurangi CF secara numerik. Jika dua kandidat memiliki CF sama, urutan hanya pemecah seri. Ambang diterapkan pada CF sebelum pembulatan.

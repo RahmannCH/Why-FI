@@ -1,0 +1,25 @@
+PASS T01 API lokal = handler Vercel
+PASS T02 API lokal = handler Vercel
+PASS T03 API lokal = handler Vercel
+PASS T04 API lokal = handler Vercel
+PASS T05 API lokal = handler Vercel
+PASS T06 API lokal = handler Vercel
+PASS http://127.0.0.1:33033 / 200
+PASS http://127.0.0.1:33033 /app.js 200
+PASS http://127.0.0.1:33033 /style.css 200
+PASS http://127.0.0.1:33033 /favicon.svg 200
+PASS http://127.0.0.1:33033 /api/knowledge 200
+PASS http://127.0.0.1:33033 route POST salah ditolak
+PASS http://127.0.0.1:33033 invalid YR pada F01 ditolak
+PASS http://127.0.0.1:33033 GET tidak dikenal ditolak
+PASS http://127.0.0.1:33033 konflik fakta dikembalikan invalid
+PASS http://127.0.0.1:33545 / 200
+PASS http://127.0.0.1:33545 /app.js 200
+PASS http://127.0.0.1:33545 /style.css 200
+PASS http://127.0.0.1:33545 /favicon.svg 200
+PASS http://127.0.0.1:33545 /api/knowledge 200
+PASS http://127.0.0.1:33545 route POST salah ditolak
+PASS http://127.0.0.1:33545 invalid YR pada F01 ditolak
+PASS http://127.0.0.1:33545 GET tidak dikenal ditolak
+PASS http://127.0.0.1:33545 konflik fakta dikembalikan invalid
+Handler Vercel diuji secara lokal, bukan deployment baru.
