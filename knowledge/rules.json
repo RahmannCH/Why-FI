@@ -12,7 +12,9 @@
       "S01"
     ],
     "reason": "Wi-Fi yang tidak bisa diaktifkan mengarahkan pemeriksaan pada kesiapan perangkat.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.7,
+    "cf_reason": "Satu premis, bukti tunggal atau rantai temuan antara, sehingga CF aturan rendah."
   },
   {
     "id": "R02",
@@ -32,7 +34,9 @@
       "S02"
     ],
     "reason": "Wi-Fi dapat diaktifkan, tetapi jaringan tujuan tidak terlihat.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.8,
+    "cf_reason": "Dua premis pembeda yang saling menguatkan, sehingga CF aturan sedang."
   },
   {
     "id": "R03",
@@ -47,7 +51,9 @@
       "S01"
     ],
     "reason": "Jaringan yang tidak terlihat perlu diperiksa ketersediaan dan jangkauannya.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.7,
+    "cf_reason": "Satu premis, bukti tunggal atau rantai temuan antara, sehingga CF aturan rendah."
   },
   {
     "id": "R04",
@@ -71,7 +77,9 @@
       "S06"
     ],
     "reason": "Perangkat pembanding melihat jaringan, sedangkan laptop tidak melihat jaringan lain. Pemeriksaan laptop relevan.",
-    "advice": "Periksa adaptor Wi-Fi dan pengaturan laptop; ini bukan bukti kerusakan fisik."
+    "advice": "Periksa adaptor Wi-Fi dan pengaturan laptop; ini bukan bukti kerusakan fisik.",
+    "cf": 0.9,
+    "cf_reason": "Tiga premis khas yang bersama membedakan kandidat, sehingga CF aturan tinggi."
   },
   {
     "id": "R05",
@@ -95,7 +103,9 @@
       "S02"
     ],
     "reason": "Jaringan terlihat tetapi sambungan gagal.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.9,
+    "cf_reason": "Tiga premis khas yang bersama membedakan kandidat, sehingga CF aturan tinggi."
   },
   {
     "id": "R06",
@@ -110,7 +120,9 @@
       "S01"
     ],
     "reason": "Sambungan gagal merupakan alasan untuk memeriksa proses penyambungan.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.7,
+    "cf_reason": "Satu premis, bukti tunggal atau rantai temuan antara, sehingga CF aturan rendah."
   },
   {
     "id": "R07",
@@ -130,7 +142,9 @@
       "S02"
     ],
     "reason": "Pesan kata sandi salah memberi bukti tambahan tentang kendala autentikasi.",
-    "advice": "Periksa kata sandi bersama pemilik jaringan; jangan membagikannya ke Why-FI."
+    "advice": "Periksa kata sandi bersama pemilik jaringan; jangan membagikannya ke Why-FI.",
+    "cf": 0.8,
+    "cf_reason": "Dua premis pembeda yang saling menguatkan, sehingga CF aturan sedang."
   },
   {
     "id": "R08",
@@ -154,7 +168,9 @@
       "S06"
     ],
     "reason": "Perangkat lain dapat menyambung, sementara laptop gagal tanpa pesan kata sandi salah. Pemeriksaan laptop masuk akal.",
-    "advice": "Periksa profil jaringan laptop. Perbedaan pengaturan atau izin jaringan masih mungkin."
+    "advice": "Periksa profil jaringan laptop. Perbedaan pengaturan atau izin jaringan masih mungkin.",
+    "cf": 0.9,
+    "cf_reason": "Tiga premis khas yang bersama membedakan kandidat, sehingga CF aturan tinggi."
   },
   {
     "id": "R09",
@@ -177,7 +193,9 @@
       "S03"
     ],
     "reason": "Jaringan terlihat, sinyal rendah, dan koneksi membaik saat mendekati router mendukung dugaan gangguan jangkauan.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.9,
+    "cf_reason": "Tiga premis khas yang bersama membedakan kandidat, sehingga CF aturan tinggi."
   },
   {
     "id": "R10",
@@ -201,7 +219,9 @@
       "S04"
     ],
     "reason": "Laptop tersambung, sinyal rendah, dan gangguan berulang mendukung pemeriksaan kualitas sinyal.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.9,
+    "cf_reason": "Tiga premis khas yang bersama membedakan kandidat, sehingga CF aturan tinggi."
   },
   {
     "id": "R11",
@@ -216,7 +236,9 @@
       "S03"
     ],
     "reason": "Temuan kualitas sinyal mengarah pada pemeriksaan jarak dan penghalang.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.7,
+    "cf_reason": "Satu premis, bukti tunggal atau rantai temuan antara, sehingga CF aturan rendah."
   },
   {
     "id": "R12",
@@ -236,7 +258,9 @@
       "S05"
     ],
     "reason": "Sambungan Wi-Fi berhasil tetapi kedua situs gagal dibuka.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.8,
+    "cf_reason": "Dua premis pembeda yang saling menguatkan, sehingga CF aturan sedang."
   },
   {
     "id": "R13",
@@ -255,7 +279,9 @@
       "S05"
     ],
     "reason": "Halaman login belum diselesaikan dapat membatasi akses internet.",
-    "advice": "Selesaikan login melalui halaman resmi jaringan jika berwenang, lalu periksa ulang."
+    "advice": "Selesaikan login melalui halaman resmi jaringan jika berwenang, lalu periksa ulang.",
+    "cf": 0.8,
+    "cf_reason": "Dua premis pembeda yang saling menguatkan, sehingga CF aturan sedang."
   },
   {
     "id": "R14",
@@ -278,7 +304,9 @@
       "S05"
     ],
     "reason": "Situs berfungsi di browser lain sehingga pemeriksaan browser awal lebih relevan.",
-    "advice": "Coba mulai ulang browser atau periksa ekstensi. Tidak perlu mereset router hanya karena browser bermasalah."
+    "advice": "Coba mulai ulang browser atau periksa ekstensi. Tidak perlu mereset router hanya karena browser bermasalah.",
+    "cf": 0.9,
+    "cf_reason": "Tiga premis khas yang bersama membedakan kandidat, sehingga CF aturan tinggi."
   },
   {
     "id": "R15",
@@ -302,7 +330,9 @@
       "S06"
     ],
     "reason": "Perangkat lain dapat membuka situs pada jaringan yang sama, sehingga pemeriksaan laptop atau aplikasi relevan.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.9,
+    "cf_reason": "Tiga premis khas yang bersama membedakan kandidat, sehingga CF aturan tinggi."
   },
   {
     "id": "R16",
@@ -331,7 +361,9 @@
       "S06"
     ],
     "reason": "Kegagalan pada perangkat pembanding serta browser alternatif mendukung dugaan gangguan akses bersama.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.95,
+    "cf_reason": "Empat premis khas termasuk pembanding, sehingga CF aturan sangat tinggi."
   },
   {
     "id": "R17",
@@ -360,6 +392,8 @@
       "S06"
     ],
     "reason": "Laptop juga gagal pada jaringan alternatif yang berfungsi dan browser lain, sehingga gangguan pada laptop patut diperiksa.",
-    "advice": ""
+    "advice": "",
+    "cf": 0.95,
+    "cf_reason": "Empat premis khas termasuk pembanding, sehingga CF aturan sangat tinggi."
   }
 ]

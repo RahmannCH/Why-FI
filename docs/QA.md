@@ -24,3 +24,7 @@
 3. Jalankan T06: bukti pembanding tidak tersedia; temuan I04, tanpa diagnosis palsu.
 4. Terima kasus baru dosen dengan mode input lengkap. Gunakan fakta sesuai kasus; yang tidak disebutkan tetap belum diperiksa.
 5. Jelaskan specificity, pemisahan knowledge base, unknown, dan batasan sistem.
+
+## CF selektif v1.2
+
+Opsi ragu hanya F08, F09, F10. Kandidat CF minimal 35 persen ditampilkan berperingkat, diagnosis utama minimal 50 persen, label kuat mulai 75 persen. Detail tabel, rumus, contoh hitung, dan sensitivitas di docs/CF_SELEKTIF.md.

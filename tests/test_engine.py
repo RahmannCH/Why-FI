@@ -121,13 +121,15 @@ class EngineTests(unittest.TestCase):
             result['primary']['support_facts'],
             ['F01', 'F02', 'F03', 'F04'],
         )
-        self.assertNotIn('%', json.dumps(result, ensure_ascii=False))
+        self.assertEqual([d['cf_percent'] for d in result['diagnoses']], [72, 56])
 
         unstable = infer({'F01': 'Y', 'F02': 'N'}, KB)
         self.assertEqual(unstable['primary']['id'], 'K01')
-        self.assertEqual(unstable['primary']['strength'], 'lemah')
+        self.assertEqual(unstable['primary']['strength'], 'sedang')
+        self.assertEqual(unstable['primary']['cf_percent'], 56)
         stable = infer({'F01': 'N'}, KB)
-        self.assertEqual(stable['primary']['strength'], 'kuat')
+        self.assertEqual(stable['primary']['strength'], 'sedang')
+        self.assertEqual(stable['primary']['cf_percent'], 70)
 
     def test_missing_only_relevant_eligible_facts(self):
         self.assertEqual(
@@ -388,7 +390,8 @@ class EngineTests(unittest.TestCase):
         result = infer({'A': 'Y'}, knowledge)
         self.assertEqual(ids(result), ['B'])
         self.assertEqual(result['primary']['support_facts'], ['A'])
-        self.assertEqual(result['primary']['strength'], 'kuat')
+        self.assertEqual(result['primary']['strength'], 'sedang')
+        self.assertEqual(result['primary']['cf_percent'], 70)
 
     def test_knowledge_schema(self):
         self.assertTrue(validate_knowledge(KB))
@@ -400,6 +403,75 @@ class EngineTests(unittest.TestCase):
         with_unknown_types = copy.deepcopy(KB)
         with_unknown_types['facts'][1]['when'] = [['F01:Y|U|C|A']]
         self.assertTrue(validate_knowledge(with_unknown_types))
+
+    def test_selective_uncertainty_only_ambiguous_facts(self):
+        ambiguous = [f['id'] for f in KB['facts'] if f['ambiguous']]
+        self.assertEqual(ambiguous, ['F08', 'F09', 'F10'])
+        for fact in KB['facts']:
+            self.assertTrue(fact['certainty_reason'])
+        with self.assertRaises(ValueError):
+            infer({'F01': 'YR'}, KB)
+        with self.assertRaises(ValueError):
+            infer({'F11': 'NR'}, KB)
+        result = infer(
+            {'F01': 'Y', 'F02': 'Y', 'F05': 'Y', 'F08': 'YR', 'F10': 'YR'}, KB
+        )
+        self.assertEqual(ids(result), ['K03'])
+        self.assertEqual(result['primary']['cf_percent'], 44)
+        self.assertEqual(result['primary']['strength'], 'lemah')
+        self.assertEqual(result['status'], 'partial')
+
+    def test_cf_ranked_multiple_conclusions(self):
+        result = infer(
+            {
+                'F02': 'Y', 'F05': 'Y', 'F08': 'YR', 'F10': 'YR',
+                'F11': 'N', 'F14': 'N', 'F12': 'Y',
+            }, KB
+        )
+        self.assertEqual(ids(result), ['K04', 'K03'])
+        self.assertEqual([d['cf_percent'] for d in result['diagnoses']], [72, 44])
+        self.assertEqual(result['status'], 'diagnosed')
+        for diagnosis in result['diagnoses']:
+            self.assertTrue(diagnosis['cf_calculation'])
+            self.assertTrue(diagnosis['cf_combination'])
+            self.assertIn('opposing_facts', diagnosis)
+            self.assertTrue(diagnosis['advice'] or diagnosis['specific_advice'])
+        password = infer(
+            {'F01': 'Y', 'F02': 'Y', 'F05': 'N', 'F06': 'Y'}, KB
+        )
+        self.assertEqual(password['primary']['cf_percent'], 90)
+        self.assertEqual(password['primary']['strength'], 'kuat')
+        self.assertIsNone(next_question(
+            {'F01': 'Y', 'F02': 'Y', 'F05': 'N', 'F06': 'Y'}, 'connect', KB
+        ))
+
+    def test_cf_sensitivity_uncertain_weight(self):
+        import engine
+        answers = {
+            'F02': 'Y', 'F05': 'Y', 'F08': 'YR', 'F10': 'YR',
+            'F11': 'N', 'F14': 'N', 'F12': 'Y',
+        }
+        original = engine.UNCERTAIN_CF
+        try:
+            percents = []
+            for weight in (0.6, 0.7, 0.8):
+                engine.UNCERTAIN_CF = weight
+                engine._SIMULATION_CACHE.clear()
+                result = infer(answers, KB)
+                self.assertEqual(ids(result), ['K04', 'K03'])
+                self.assertEqual(result['primary']['id'], 'K04')
+                percents.append(result['diagnoses'][1]['cf_percent'])
+            self.assertEqual(percents, [38, 44, 50])
+        finally:
+            engine.UNCERTAIN_CF = original
+            engine._SIMULATION_CACHE.clear()
+
+    def test_rule_cf_table(self):
+        self.assertEqual(len(KB['rules']), 17)
+        for rule in KB['rules']:
+            self.assertIn(rule['cf'], {0.7, 0.8, 0.9, 0.95})
+            self.assertTrue(rule['cf_reason'])
+
 
     def test_all_yes_no_space_is_sane(self):
         # Seluruh ruang Y dan N untuk 15 fakta: 32768 kombinasi.

@@ -111,3 +111,7 @@ flowchart LR
 ```
 
 Kode sumber pengetahuan juga terdapat di JSON.
+
+## CF selektif v1.2
+
+Opsi ragu hanya F08, F09, F10. Kandidat CF minimal 35 persen ditampilkan berperingkat, diagnosis utama minimal 50 persen, label kuat mulai 75 persen. Detail tabel, rumus, contoh hitung, dan sensitivitas di docs/CF_SELEKTIF.md.

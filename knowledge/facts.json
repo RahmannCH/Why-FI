@@ -6,7 +6,9 @@
     "help": "Buka Pengaturan > Jaringan & internet > Wi-Fi. Coba aktifkan Wi-Fi.",
     "why": "Memastikan perangkat dapat memulai koneksi.",
     "when": [],
-    "group": "Perangkat"
+    "group": "Perangkat",
+    "ambiguous": false,
+    "certainty_reason": "Fitur Wi-Fi dapat dicoba diaktifkan, hasilnya terlihat langsung pada pengaturan."
   },
   {
     "id": "F02",
@@ -19,7 +21,9 @@
         "F01:Y|U|C"
       ]
     ],
-    "group": "Perangkat"
+    "group": "Perangkat",
+    "ambiguous": false,
+    "certainty_reason": "Nama jaringan muncul atau tidak muncul pada daftar, dapat diperiksa langsung."
   },
   {
     "id": "F03",
@@ -32,7 +36,9 @@
         "F02:N"
       ]
     ],
-    "group": "Perangkat"
+    "group": "Perangkat",
+    "ambiguous": false,
+    "certainty_reason": "Nama jaringan pada perangkat pembanding muncul atau tidak, dapat diperiksa langsung."
   },
   {
     "id": "F04",
@@ -45,7 +51,9 @@
         "F02:N"
       ]
     ],
-    "group": "Perangkat"
+    "group": "Perangkat",
+    "ambiguous": false,
+    "certainty_reason": "Daftar jaringan lain muncul atau tidak, dapat diperiksa langsung."
   },
   {
     "id": "F05",
@@ -59,7 +67,9 @@
         "F01:Y|U|C"
       ]
     ],
-    "group": "Sambungan"
+    "group": "Sambungan",
+    "ambiguous": false,
+    "certainty_reason": "Status tersambung terlihat langsung pada indikator jaringan."
   },
   {
     "id": "F06",
@@ -72,7 +82,9 @@
         "F05:N"
       ]
     ],
-    "group": "Sambungan"
+    "group": "Sambungan",
+    "ambiguous": false,
+    "certainty_reason": "Pesan kata sandi muncul atau tidak muncul, dapat dibaca langsung."
   },
   {
     "id": "F07",
@@ -85,7 +97,9 @@
         "F05:N"
       ]
     ],
-    "group": "Sambungan"
+    "group": "Sambungan",
+    "ambiguous": false,
+    "certainty_reason": "Perangkat pembanding tersambung atau gagal, hasilnya terlihat langsung."
   },
   {
     "id": "F08",
@@ -99,7 +113,9 @@
         "F01:Y|U"
       ]
     ],
-    "group": "Kualitas"
+    "group": "Kualitas",
+    "ambiguous": true,
+    "certainty_reason": "Indikator garis sinyal adalah perkiraan visual, batas lemah tidak mempunyai angka baku pada pertanyaan ini."
   },
   {
     "id": "F09",
@@ -112,7 +128,9 @@
         "F08:Y"
       ]
     ],
-    "group": "Kualitas"
+    "group": "Kualitas",
+    "ambiguous": true,
+    "certainty_reason": "Membaik adalah perbandingan hasil sebelum dan sesudah pindah, dinilai dari pengamatan pengguna dan dapat dipengaruhi waktu."
   },
   {
     "id": "F10",
@@ -126,7 +144,9 @@
         "F05:Y"
       ]
     ],
-    "group": "Kualitas"
+    "group": "Kualitas",
+    "ambiguous": true,
+    "certainty_reason": "Sering melambat atau terputus memakai penilaian frekuensi dan rasa lambat, bukan pengukuran kecepatan atau hitungan putus yang baku."
   },
   {
     "id": "F11",
@@ -139,7 +159,9 @@
         "F05:Y"
       ]
     ],
-    "group": "Internet"
+    "group": "Internet",
+    "ambiguous": false,
+    "certainty_reason": "Dua situs terbuka atau gagal, hasil uji langsung; hasil campuran masuk belum tahu."
   },
   {
     "id": "F12",
@@ -153,7 +175,9 @@
         "F14:N|U|C"
       ]
     ],
-    "group": "Internet"
+    "group": "Internet",
+    "ambiguous": false,
+    "certainty_reason": "Dua situs pada perangkat pembanding terbuka atau gagal; hasil campuran masuk belum tahu."
   },
   {
     "id": "F13",
@@ -169,7 +193,9 @@
         "F12:N|U|C"
       ]
     ],
-    "group": "Internet"
+    "group": "Internet",
+    "ambiguous": false,
+    "certainty_reason": "Dua situs pada jaringan alternatif terbuka atau gagal; hasil campuran masuk belum tahu."
   },
   {
     "id": "F14",
@@ -182,7 +208,9 @@
         "F11:N"
       ]
     ],
-    "group": "Internet"
+    "group": "Internet",
+    "ambiguous": false,
+    "certainty_reason": "Halaman login jaringan muncul atau tidak muncul, dapat dilihat langsung."
   },
   {
     "id": "F15",
@@ -196,6 +224,8 @@
         "F14:N|U|C"
       ]
     ],
-    "group": "Internet"
+    "group": "Internet",
+    "ambiguous": false,
+    "certainty_reason": "Dua situs pada browser lain terbuka atau gagal; hasil campuran masuk belum tahu."
   }
 ]

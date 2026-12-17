@@ -1,8 +1,10 @@
 """Generic deterministic production-rule engine.
 
 Nilai jawaban:
-Y = Ya, N = Tidak, U = belum dicek, C = tidak bisa dicek,
-A = tidak berlaku. Nilai U, C, dan A tidak pernah dianggap Tidak.
+Y = Ya yakin, N = Tidak yakin, YR = Ya tapi ragu, NR = Tidak tapi ragu,
+U = belum dicek, C = tidak bisa dicek, A = tidak berlaku.
+YR dan NR hanya sah untuk fakta ambigu. Nilai U, C, dan A tidak pernah
+dianggap Tidak. CF fakta yakin 1,0, ragu 0,7, belum tahu 0.
 
 Engine ini tidak memuat aturan diagnosis khusus Wi-Fi. Peringkat,
 fakta kurang yang relevan, dan pertanyaan berikutnya dihitung dari
@@ -13,17 +15,51 @@ import hashlib
 import json
 
 ROOT = Path(__file__).resolve().parent
-ANSWER_VALUES = ('Y', 'N', 'U', 'C', 'A')
+ANSWER_VALUES = ('Y', 'N', 'YR', 'NR', 'U', 'C', 'A')
+BASE_VALUES = {'YR': 'Y', 'NR': 'N'}
+KNOWN_VALUES = ('Y', 'N', 'YR', 'NR')
+UNCERTAIN_CF = 0.7
+CF_DISPLAY_THRESHOLD = 0.35
+CF_DIAGNOSIS_THRESHOLD = 0.50
+CF_STRONG_THRESHOLD = 0.75
 UNKNOWN_VALUES = ('U', 'C', 'A')
 UNKNOWN_LABELS = {
     'U': 'belum dicek',
     'C': 'tidak bisa dicek',
     'A': 'tidak berlaku',
 }
-_ZERO_IMPACT = (0, 0, 0, 0, 0)
+_ZERO_IMPACT = (0, 0, 0, 0, 0, 0)
 
 _PREPARED_CACHE = {}
 _SIMULATION_CACHE = {}
+
+
+def _base_value(value):
+    return BASE_VALUES.get(value, value)
+
+
+def _answer_cf(value):
+    if value in ('Y', 'N'):
+        return 1.0
+    if value in ('YR', 'NR'):
+        return UNCERTAIN_CF
+    return 0.0
+
+
+def _combine_cf(first, second):
+    return first + second * (1.0 - first)
+
+
+def _cf_label(cf):
+    if cf >= CF_STRONG_THRESHOLD:
+        return 'kuat'
+    if cf >= CF_DIAGNOSIS_THRESHOLD:
+        return 'sedang'
+    return 'lemah'
+
+
+def _default_rule_cf(premise_count):
+    return {1: 0.70, 2: 0.80, 3: 0.90}.get(premise_count, 0.95)
 
 
 def load_knowledge():
@@ -100,6 +136,7 @@ def _prepare(kb):
             'id': fact['id'],
             'index': index,
             'when': _parse_when(fact),
+            'ambiguous': bool(fact.get('ambiguous')),
             'original': fact,
         }
 
@@ -140,6 +177,8 @@ def _prepare(kb):
             'advice': rule.get('advice') or '',
             'reason': rule.get('reason') or '',
             'specificity': len(premises),
+            'cf': float(rule.get('cf', _default_rule_cf(len(premises)))),
+            'cf_reason': rule.get('cf_reason') or '',
             'original': rule,
         })
 
@@ -204,6 +243,9 @@ def validate_knowledge(kb):
             )
         ):
             raise ValueError(f'Invalid premises {rule["id"]}')
+        cf = rule.get('cf', _default_rule_cf(len(premises)))
+        if not isinstance(cf, (int, float)) or isinstance(cf, bool) or not 0 < cf <= 1:
+            raise ValueError(f'Invalid rule CF {rule["id"]}')
         signature = (frozenset(premises), rule['conclusion'])
         if signature in signatures:
             raise ValueError('Duplicate rule')
@@ -227,6 +269,8 @@ def validate_knowledge(kb):
             raise ValueError('Invalid constraint')
 
     for fact in kb.get('facts') or []:
+        if 'ambiguous' in fact and not isinstance(fact['ambiguous'], bool):
+            raise ValueError('Invalid ambiguous flag')
         for clause in fact.get('when') or []:
             for condition in clause:
                 dependency, values = condition.split(':', 1)
@@ -245,7 +289,12 @@ def validate_knowledge(kb):
 
 def _validate_answers(answers, prepared):
     if not isinstance(answers, dict) or any(
-        fact not in prepared['fact_ids'] or value not in ANSWER_VALUES
+        fact not in prepared['fact_ids']
+        or value not in ANSWER_VALUES
+        or (
+            value in ('YR', 'NR')
+            and not prepared['prepared_facts'][fact]['ambiguous']
+        )
         for fact, value in answers.items()
     ):
         raise ValueError('Jawaban tidak valid.')
@@ -263,9 +312,48 @@ def _proof(target, fired_rules):
     return [rule for rule in fired_rules if rule['id'] in proof_ids]
 
 
-def _diagnoses_and_findings(memory, fired_rules, prepared):
+def _compute_cf(fired_rules, answers, prepared):
+    contributions = {}
+    conclusion_cf = {}
+    for _round in range(len(fired_rules) + 2):
+        new_contributions = {}
+        for rule in fired_rules:
+            premise_cfs = []
+            for fact, value in rule['premises']:
+                if fact in prepared['fact_ids']:
+                    cf = _answer_cf(answers.get(fact))
+                else:
+                    cf = conclusion_cf.get(fact, 0.0)
+                premise_cfs.append({'fact': fact, 'value': value, 'cf': round(cf, 4)})
+            weakest = min((item['cf'] for item in premise_cfs), default=0.0)
+            new_contributions[rule['id']] = {
+                'rule': rule['id'],
+                'conclusion': rule['conclusion'],
+                'rule_cf': rule['cf'],
+                'premise_cfs': premise_cfs,
+                'weakest_premise_cf': round(weakest, 4),
+                'contribution': round(weakest * rule['cf'], 4),
+            }
+        new_conclusion_cf = {}
+        for rule_id in sorted(new_contributions):
+            item = new_contributions[rule_id]
+            current = new_conclusion_cf.get(item['conclusion'], 0.0)
+            new_conclusion_cf[item['conclusion']] = round(
+                _combine_cf(current, item['contribution']), 4
+            )
+        if new_contributions == contributions and new_conclusion_cf == conclusion_cf:
+            break
+        contributions = new_contributions
+        conclusion_cf = new_conclusion_cf
+    return conclusion_cf, contributions
+
+
+def _diagnoses_and_findings(memory, fired_rules, prepared, answers=None):
+    answers = answers or {}
+    conclusion_cf, contributions = _compute_cf(fired_rules, answers, prepared)
     diagnoses = []
     findings = []
+    below_threshold = []
     memory_values = dict(memory)
     for conclusion in prepared['conclusions']:
         if (conclusion['id'], 'Y') not in memory:
@@ -277,9 +365,16 @@ def _diagnoses_and_findings(memory, fired_rules, prepared):
             for fact in rule['premise_facts']
         })
         if conclusion.get('kind') == 'intermediate':
+            cf = conclusion_cf.get(conclusion['id'], 0.0)
             findings.append({
                 **conclusion,
-                'proof': [rule['original'] for rule in proof],
+                'cf': cf,
+                'cf_percent': round(cf * 100),
+                'strength': _cf_label(cf),
+                'proof': [
+                    {**rule['original'], 'cf_contribution': contributions.get(rule['id'])}
+                    for rule in proof
+                ],
                 'support_facts': support_facts,
             })
             continue
@@ -290,14 +385,57 @@ def _diagnoses_and_findings(memory, fired_rules, prepared):
         ))
         max_specificity = max((rule['specificity'] for rule in direct_rules), default=0)
         min_direct_rule = min((rule['id'] for rule in direct_rules), default='')
+        cf = conclusion_cf.get(conclusion['id'], 0.0)
+        cf_calculation = [
+            contributions[rule['id']]
+            for rule in sorted(direct_rules, key=lambda item: item['id'])
+            if rule['id'] in contributions
+        ]
+        combination_steps = []
+        combined = 0.0
+        for item in cf_calculation:
+            combined = round(_combine_cf(combined, item['contribution']), 4)
+            combination_steps.append({
+                'rule': item['rule'],
+                'contribution': item['contribution'],
+                'combined_cf': combined,
+                'combined_percent': round(combined * 100),
+            })
+        opposing_facts = []
+        for rule in prepared['rules']:
+            if rule['conclusion'] != conclusion['id']:
+                continue
+            for fact, value in rule['premises']:
+                if fact in prepared['fact_ids'] and _base_value(answers.get(fact)) in ('Y', 'N') and _base_value(answers.get(fact)) != value:
+                    opposing_facts.append({
+                        'fact': fact,
+                        'value': answers.get(fact),
+                        'expected': value,
+                        'rule': rule['id'],
+                    })
         diagnosis = {
             **conclusion,
-            'proof': [rule['original'] for rule in proof],
+            'cf': cf,
+            'cf_percent': round(cf * 100),
+            'strength': _cf_label(cf),
+            'strength_reason': (
+                f"CF {round(cf * 100)} persen masuk label {_cf_label(cf)} "
+                f"(kuat mulai {round(CF_STRONG_THRESHOLD * 100)} persen, "
+                f"sedang mulai {round(CF_DIAGNOSIS_THRESHOLD * 100)} persen, "
+                f"tampil mulai {round(CF_DISPLAY_THRESHOLD * 100)} persen)."
+            ),
+            'cf_calculation': cf_calculation,
+            'cf_combination': combination_steps,
+            'opposing_facts': opposing_facts,
+            'proof': [
+                {**rule['original'], 'cf_contribution': contributions.get(rule['id'])}
+                for rule in proof
+            ],
             'specific_advice': specific_advice,
             'sources': sorted({source for rule in proof for source in rule['sources']}),
             'support_facts': support_facts,
             'support_fact_values': {
-                fact: memory_values[fact] for fact in support_facts if fact in memory_values
+                fact: answers[fact] for fact in support_facts if fact in answers
             },
             '_max_specificity': max_specificity,
             '_direct_rule_ids': [rule['id'] for rule in direct_rules],
@@ -305,6 +443,7 @@ def _diagnoses_and_findings(memory, fired_rules, prepared):
             '_proof_rule_count': len(proof),
         }
         diagnosis['_sort_key'] = (
+            -cf,
             -max_specificity,
             -len(support_facts),
             -len(specific_advice),
@@ -312,14 +451,22 @@ def _diagnoses_and_findings(memory, fired_rules, prepared):
             min_direct_rule,
             conclusion['id'],
         )
-        diagnoses.append(diagnosis)
+        if cf >= CF_DISPLAY_THRESHOLD:
+            diagnoses.append(diagnosis)
+        else:
+            below_threshold.append({
+                'id': conclusion['id'],
+                'name': conclusion.get('name', conclusion['id']),
+                'cf': cf,
+                'cf_percent': round(cf * 100),
+            })
 
     diagnoses.sort(key=lambda diagnosis: diagnosis['_sort_key'])
     for index, diagnosis in enumerate(diagnoses, start=1):
         diagnosis['rank'] = index
         diagnosis['role'] = 'primary' if index == 1 else 'alternative'
         diagnosis['is_primary'] = index == 1
-    return diagnoses, findings
+    return diagnoses, findings, below_threshold
 
 
 def _signature(status, diagnoses, findings):
@@ -333,6 +480,7 @@ def _signature(status, diagnoses, findings):
         tuple(finding['id'] for finding in findings) if not diagnoses else (),
         ((diagnoses[0]['id'], tuple(sorted(diagnoses[0]['specific_advice']))),)
         if diagnoses else (),
+        diagnoses[0]['cf_percent'] if diagnoses else None,
     )
 
 
@@ -356,7 +504,8 @@ def _closure(memory, prepared):
 
 def _core(answers, prepared):
     memory = {
-        (fact, value) for fact, value in answers.items() if value in ('Y', 'N')
+        (fact, _base_value(value))
+        for fact, value in answers.items() if value in KNOWN_VALUES
     }
     conflicts = [
         constraint['original']
@@ -369,10 +518,11 @@ def _core(answers, prepared):
             'conflicts': conflicts,
             'diagnoses': [],
             'findings': [],
+            'below_threshold': [],
             'trace': [],
             'fired_rules': [],
             'memory': memory,
-            'signature': ('invalid', None, (), (), ()),
+            'signature': ('invalid', None, (), (), (), None),
         }
 
     # Agenda forward chaining dipertahankan persis: specificity terbesar
@@ -393,14 +543,25 @@ def _core(answers, prepared):
         working_memory.add((rule['conclusion'], 'Y'))
         trace.append(rule)
 
-    diagnoses, findings = _diagnoses_and_findings(working_memory, trace, prepared)
-    status = 'diagnosed' if diagnoses else 'partial' if findings else 'undetermined'
+    diagnoses, findings, below_threshold = _diagnoses_and_findings(
+        working_memory, trace, prepared, answers
+    )
+    status = (
+        'diagnosed'
+        if diagnoses and diagnoses[0]['cf'] >= CF_DIAGNOSIS_THRESHOLD
+        else 'partial' if diagnoses or findings else 'undetermined'
+    )
+    _cf_map, contributions = _compute_cf(trace, answers, prepared)
     return {
         'status': status,
         'conflicts': [],
         'diagnoses': diagnoses,
         'findings': findings,
-        'trace': [rule['original'] for rule in trace],
+        'below_threshold': below_threshold,
+        'trace': [
+            {**rule['original'], 'cf_contribution': contributions.get(rule['id'])}
+            for rule in trace
+        ],
         'fired_rules': trace,
         'memory': working_memory,
         'signature': _signature(status, diagnoses, findings),
@@ -425,12 +586,12 @@ def _simulate(answers, prepared):
 
     variables = [
         fact_id for fact_id in prepared['variable_order']
-        if answers.get(fact_id) not in ('Y', 'N', 'C', 'A')
+        if answers.get(fact_id) not in KNOWN_VALUES + ('C', 'A')
     ]
     variable_set = set(variables)
     fixed = {
         fact: value for fact, value in answers.items()
-        if value in ('Y', 'N', 'C', 'A')
+        if value in KNOWN_VALUES + UNKNOWN_VALUES
     }
     assignment = {}
     signatures = set()
@@ -443,7 +604,7 @@ def _simulate(answers, prepared):
 
     def known_value(fact_id):
         if fact_id in fixed:
-            return fixed[fact_id]
+            return _base_value(fixed[fact_id])
         if fact_id in assignment:
             return 'U' if assignment[fact_id] == 'X' else assignment[fact_id]
         if fact_id in variable_set:
@@ -473,6 +634,7 @@ def _simulate(answers, prepared):
 
     def has_conflict():
         values = dict(fixed)
+        values = {fact: _base_value(value) for fact, value in values.items()}
         values.update({
             fact: value for fact, value in assignment.items() if value in ('Y', 'N')
         })
@@ -490,14 +652,25 @@ def _simulate(answers, prepared):
             if value == 'X' and state is True:
                 return
         memory = {
-            (fact, value) for fact, value in fixed.items() if value in ('Y', 'N')
+            (fact, _base_value(value))
+            for fact, value in fixed.items() if value in KNOWN_VALUES
         }
         memory.update(
             (fact, value) for fact, value in assignment.items() if value in ('Y', 'N')
         )
         memory, fired = _closure(memory, prepared)
-        diagnoses, findings = _diagnoses_and_findings(memory, fired, prepared)
-        status = 'diagnosed' if diagnoses else 'partial' if findings else 'undetermined'
+        scenario_answers = dict(fixed)
+        scenario_answers.update({
+            fact: value for fact, value in assignment.items() if value in ('Y', 'N')
+        })
+        diagnoses, findings, _below = _diagnoses_and_findings(
+            memory, fired, prepared, scenario_answers
+        )
+        status = (
+            'diagnosed'
+            if diagnoses and diagnoses[0]['cf'] >= CF_DIAGNOSIS_THRESHOLD
+            else 'partial' if diagnoses or findings else 'undetermined'
+        )
         signature = _signature(status, diagnoses, findings)
         completion_count += 1
         signatures.add(signature)
@@ -554,7 +727,7 @@ def _is_eligible(fact_id, answers, prepared, implied_facts):
     for clause in clauses:
         satisfied = True
         for dependency, values in clause:
-            value = answers.get(dependency, implied_facts.get(dependency))
+            value = _base_value(answers.get(dependency, implied_facts.get(dependency)))
             if value is None or value not in values:
                 satisfied = False
                 break
@@ -580,12 +753,16 @@ def _signature_diff(first, second):
     # Urutan dampak: diagnosis utama, peringkat, saran spesifik, temuan,
     # lalu status. Status ditaruh terakhir karena perubahan status hampir
     # selalu sudah tercermin pada perubahan diagnosis atau temuan.
+    cf_diff = 0
+    if first[1] is not None and first[1] == second[1]:
+        cf_diff = abs((first[5] or 0) - (second[5] or 0))
     return (
         1 if first[1] != second[1] else 0,
         ranking_diff,
         len(first_advice ^ second_advice),
         len(set(first[3]) ^ set(second[3])),
         1 if first[0] != second[0] else 0,
+        cf_diff,
     )
 
 
@@ -622,6 +799,9 @@ def _possible_summary(signatures):
             for _diagnosis, advice_items in signature[4]
             for advice in advice_items
         }),
+        'primary_cf_percent': sorted({
+            signature[5] for signature in signatures if signature[5] is not None
+        }),
     }
 
 
@@ -636,6 +816,13 @@ def _immediate_summary(core):
             for diagnosis in core['diagnoses'] if diagnosis['specific_advice']
         },
         'conflicts': core['conflicts'],
+        'primary_cf_percent': (
+            core['diagnoses'][0]['cf_percent'] if core['diagnoses'] else None
+        ),
+        'diagnoses_cf_percent': {
+            diagnosis['id']: diagnosis['cf_percent']
+            for diagnosis in core['diagnoses']
+        },
     }
 
 
@@ -708,7 +895,7 @@ def _candidate_impact(fact_id, answers, prepared, core, simulation):
         'fact': fact_id,
         'impact': list(impact),
         'impact_components': [
-            'primary', 'ranking', 'specific_advice', 'findings', 'status'
+            'primary', 'ranking', 'specific_advice', 'findings', 'status', 'cf'
         ],
         'relevant': relevant,
         'candidates_distinguished': candidates_distinguished,
@@ -780,6 +967,8 @@ def _rule_audit(answers, prepared, core, simulation):
                 if premise['fact'] in prepared['fact_ids']
             }),
             'sources': list(rule['sources']),
+            'cf': rule['cf'],
+            'cf_reason': rule['cf_reason'],
             'reason': rule['reason'],
             'advice': rule['advice'],
         }
@@ -843,7 +1032,7 @@ def _rule_audit(answers, prepared, core, simulation):
                 value = premise['value']
                 current = premise['current']
                 if fact in prepared['fact_ids']:
-                    if current in ('Y', 'N'):
+                    if _base_value(current) in ('Y', 'N'):
                         reasons.append(
                             f'{fact} dijawab {current}, bertentangan dengan premis {value}.'
                         )
@@ -875,86 +1064,48 @@ def _rank_and_strength(core, simulation, cannot_check_relevant, hypothetical_sig
     all_signatures = signatures | hypothetical_signatures
     primary_id = diagnoses[0]['id']
     primary_stable = all(signature[1] == primary_id for signature in all_signatures)
-    outcome_stable = (
-        all_signatures == {core['signature']} and not cannot_check_relevant
-    )
     possible_primary = {
         signature[1] for signature in all_signatures if signature[1] is not None
     }
     primary = diagnoses[0]
-
     for diagnosis in diagnoses:
         direct_rules = ', '.join(diagnosis['_direct_rule_ids'])
         base_reason = (
-            f"Peringkat {diagnosis['rank']}: aturan langsung {direct_rules}, "
-            f"aturan paling spesifik {diagnosis['_max_specificity']} premis, "
-            f"dan {len(diagnosis['support_facts'])} fakta pendukung."
+            f"Peringkat {diagnosis['rank']} dengan CF {diagnosis['cf_percent']} persen: "
+            f"aturan langsung {direct_rules}, aturan paling spesifik "
+            f"{diagnosis['_max_specificity']} premis, dan "
+            f"{len(diagnosis['support_facts'])} fakta pendukung."
         )
         if diagnosis['role'] == 'primary':
             if len(diagnoses) == 1:
-                comparison = ' Ini satu-satunya diagnosis akhir yang terdukung saat ini.'
+                comparison = ' Ini satu-satunya kandidat yang melewati ambang tampil saat ini.'
             else:
-                comparison = ' Bukti ini ditempatkan di atas kandidat lain oleh urutan peringkat.'
+                comparison = (
+                    f" CF ini tertinggi di antara {len(diagnoses)} kandidat "
+                    'yang melewati ambang tampil.'
+                )
             diagnosis['rank_reason'] = base_reason + comparison
-            if outcome_stable and len(diagnoses) == 1:
-                diagnosis['strength'] = 'kuat'
-                diagnosis['strength_reason'] = (
-                    'Semua skenario fakta yang masih dapat ditanyakan menghasilkan '
-                    'status, peringkat, temuan, dan saran spesifik yang sama.'
-                )
-            elif primary_stable:
-                diagnosis['strength'] = 'sedang'
-                diagnosis['strength_reason'] = (
-                    'Diagnosis utama tetap pada semua skenario yang disimulasikan, '
-                    'tetapi kandidat lain, temuan, atau saran spesifik masih dapat berubah.'
+            if primary_stable:
+                stability = (
+                    ' Diagnosis utama tetap pada semua skenario fakta yang '
+                    'masih dapat ditanyakan.'
                 )
             else:
-                diagnosis['strength'] = 'lemah'
-                diagnosis['strength_reason'] = (
-                    'Skenario jawaban fakta yang masih dapat ditanyakan masih dapat '
-                    'mengganti diagnosis utama.'
+                stability = (
+                    ' Skenario jawaban lain masih dapat mengganti diagnosis utama.'
                 )
+            diagnosis['strength_reason'] += stability
         else:
-            if diagnosis['_max_specificity'] < primary['_max_specificity']:
-                comparison = (
-                    f" Spesifisitas aturan langsungnya lebih rendah daripada {primary_id}."
-                )
-            elif len(diagnosis['support_facts']) < len(primary['support_facts']):
-                comparison = (
-                    f" Jumlah fakta pendukungnya lebih sedikit daripada {primary_id}."
-                )
-            elif (
-                diagnosis['_max_specificity'] == primary['_max_specificity']
-                and len(diagnosis['support_facts']) == len(primary['support_facts'])
-            ):
-                comparison = (
-                    ' Spesifisitas dan jumlah fakta pendukungnya setara dengan '
-                    f"{primary_id}, sehingga urutan aturan langsung menentukan peringkat."
-                )
-            else:
-                comparison = f" Bukti ini berada di bawah {primary_id} oleh urutan peringkat."
-            diagnosis['rank_reason'] = base_reason + comparison
-            close_to_primary = (
-                diagnosis['_max_specificity'] >= primary['_max_specificity']
-                and len(diagnosis['support_facts']) >= len(primary['support_facts']) - 1
+            gap = primary['cf_percent'] - diagnosis['cf_percent']
+            comparison = (
+                f" Berada {gap} poin persen di bawah {primary_id} "
+                f"({primary['cf_percent']} persen)."
             )
+            diagnosis['rank_reason'] = base_reason + comparison
             if diagnosis['id'] in possible_primary:
-                diagnosis['strength'] = 'sedang'
-                diagnosis['strength_reason'] = (
-                    'Kandidat ini masih dapat menjadi diagnosis utama pada '
+                diagnosis['strength_reason'] += (
+                    ' Kandidat ini masih dapat menjadi diagnosis utama pada '
                     'skenario jawaban lain.'
-                )
-            elif close_to_primary:
-                diagnosis['strength'] = 'sedang'
-                diagnosis['strength_reason'] = (
-                    'Bukti kandidat ini dekat dengan diagnosis utama, walaupun '
-                    'tidak menjadi diagnosis utama pada skenario yang disimulasikan.'
-                )
-            else:
-                diagnosis['strength'] = 'lemah'
-                diagnosis['strength_reason'] = (
-                    'Bukti kandidat ini lebih lemah dan tidak menjadi diagnosis '
-                    'utama pada skenario yang disimulasikan.'
                 )
 
 
@@ -994,9 +1145,10 @@ def _stop_reason(core, missing, next_candidates, cannot_check_relevant):
         return ' '.join(reasons)
     if core['diagnoses']:
         primary = core['diagnoses'][0]['id']
+        cf = core['diagnoses'][0]['cf_percent']
         return (
-            f'Diagnosis utama {primary} tidak berubah pada skenario jawaban '
-            'fakta yang masih dapat ditanyakan.'
+            f'Diagnosis utama {primary} dengan CF {cf} persen dan peringkatnya '
+            'tidak berubah pada skenario jawaban fakta yang masih dapat ditanyakan.'
         )
     if core['findings']:
         return (
@@ -1009,12 +1161,23 @@ def _stop_reason(core, missing, next_candidates, cannot_check_relevant):
     )
 
 
+def _cf_method():
+    return {
+        'uncertain_cf': UNCERTAIN_CF,
+        'display_threshold_percent': round(CF_DISPLAY_THRESHOLD * 100),
+        'diagnosis_threshold_percent': round(CF_DIAGNOSIS_THRESHOLD * 100),
+        'strong_threshold_percent': round(CF_STRONG_THRESHOLD * 100),
+        'formula': 'CF aturan terpicu = CF premis terlemah x CF aturan; gabungan searah = CF1 + CF2 x (1 - CF1).',
+        'note': 'CF adalah keyakinan sistem pakar, bukan peluang statistik.',
+    }
+
+
 def _analyze(answers, kb):
     prepared = _prepare(kb)
     _validate_answers(answers, prepared)
     core = _core(answers, prepared)
     unknown_types = _unknown_types(answers, prepared)
-    known = sum(1 for value in answers.values() if value in ('Y', 'N'))
+    known = sum(1 for value in answers.values() if value in KNOWN_VALUES)
     unknown = sorted(
         fact for fact, value in answers.items() if value in UNKNOWN_VALUES
     )
@@ -1039,6 +1202,8 @@ def _analyze(answers, kb):
             'possible_primary': [],
             'possible_diagnoses': [],
             'possible_statuses': ['invalid'],
+            'cf_method': _cf_method(),
+            'below_threshold_diagnoses': [],
         }
         result = {
             'status': 'invalid',
@@ -1059,6 +1224,7 @@ def _analyze(answers, kb):
             'blocked_rules': [],
             'damped_rules': [],
             'stop_reason': stop_reason,
+            'cf_method': _cf_method(),
             'audit': audit,
         }
         return {
@@ -1075,7 +1241,7 @@ def _analyze(answers, kb):
     implied_facts = simulation['implied_facts']
     eligible_pending = [
         fact_id for fact_id in prepared['variable_order']
-        if answers.get(fact_id) not in ('Y', 'N', 'C', 'A')
+        if answers.get(fact_id) not in KNOWN_VALUES + ('C', 'A')
         and _is_eligible(fact_id, answers, prepared, implied_facts)
     ]
     impacts = {
@@ -1139,6 +1305,11 @@ def _analyze(answers, kb):
         'possible_diagnoses': possible['diagnoses'],
         'possible_statuses': possible['statuses'],
         'cannot_check_relevant': cannot_check_relevant,
+        'cf_method': _cf_method(),
+        'below_threshold_diagnoses': core.get('below_threshold', []),
+        'ranked_cf_percent': {
+            diagnosis['id']: diagnosis['cf_percent'] for diagnosis in diagnoses
+        },
     }
     result = {
         'status': core['status'],
@@ -1160,6 +1331,8 @@ def _analyze(answers, kb):
         'blocked_rules': blocked_rules,
         'damped_rules': damped_rules,
         'stop_reason': stop_reason,
+        'cf_method': _cf_method(),
+        'below_threshold_diagnoses': core.get('below_threshold', []),
         'audit': audit,
     }
     return {
@@ -1225,9 +1398,11 @@ def _why_dynamic(fact_id, analysis):
         primary = immediate['primary'] or 'belum ada'
         possible_primary = ', '.join(branch['possible']['primary']) or 'belum ada'
         possible_diagnoses = ', '.join(branch['possible']['diagnoses']) or 'belum ada'
+        cf = immediate.get('primary_cf_percent')
+        cf_text = f' dengan CF {cf} persen' if cf is not None else ''
         return (
             f"Jika {label}, hasil langsung berstatus {immediate['status']} "
-            f'dengan diagnosis utama {primary}. Pada skenario lanjutan, '
+            f'dengan diagnosis utama {primary}{cf_text}. Pada skenario lanjutan, '
             f'diagnosis utama yang mungkin adalah {possible_primary}, dan '
             f'diagnosis yang mungkin muncul adalah {possible_diagnoses}.'
         )
@@ -1301,6 +1476,14 @@ def next_question_info(answers, flow, kb):
             analysis['result']['primary']['id']
             if analysis['result']['primary'] else None
         ),
+        'primary_cf_percent': (
+            analysis['result']['primary']['cf_percent']
+            if analysis['result']['primary'] else None
+        ),
+        'ranked_cf_percent': {
+            diagnosis['id']: diagnosis['cf_percent']
+            for diagnosis in analysis['result']['diagnoses']
+        },
     }
 
 

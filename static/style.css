@@ -9,3 +9,9 @@
 @media(max-width:760px){.stage-active{display:block}.table-hint{display:block}.steps{display:block}.steps li{display:none}.steps li.active{display:block;padding-bottom:8px}.fact-group{padding:14px}.panel{padding:22px 18px}}
 
 h1[data-focus]:focus{outline:none}
+.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.cf-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.cf-badge{background:var(--green);color:white;border-radius:999px;padding:5px 12px;font-weight:800}
+.cf-bar{flex:1;min-width:120px;height:10px;background:#e9eee2;border-radius:999px;overflow:hidden}
+.cf-bar i{display:block;height:100%;background:#337d58}
+@media(max-width:760px){.choice-grid{grid-template-columns:1fr}}
