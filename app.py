@@ -3,6 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import argparse, json, mimetypes, threading, webbrowser
 from engine import load_knowledge, validate_knowledge, infer, next_question_info
+# Vercel Python memakai app.py sebagai entrypoint; handler melayani aset dan API.
 
 ROOT=Path(__file__).resolve().parent
 KB=load_knowledge(); validate_knowledge(KB)
@@ -17,12 +18,11 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(data)
     def json(self,status,payload): self.send_data(status,json.dumps(payload,ensure_ascii=False).encode(),'application/json; charset=utf-8')
     def do_GET(self):
-        if self.path=='/api/knowledge': return self.json(200,{**KB,'cases':CASES})
-        if self.path not in ASSETS: return self.json(404,{'error':'Halaman tidak ditemukan.'})
-        p=ROOT/'static'/ASSETS[self.path]; typ=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
+        path=self.path.split('?')[0]
+        if path=='/api/knowledge': return self.json(200,{**KB,'cases':CASES})
+        p=ROOT/'static'/ASSETS.get(path,'index.html'); typ=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
         self.send_data(200,p.read_bytes(),typ+('; charset=utf-8' if typ.startswith('text/') or p.suffix=='.js' else ''))
     def do_POST(self):
-        if self.path!='/api/infer': return self.json(404,{'error':'Endpoint tidak ditemukan.'})
         try:
             n=int(self.headers.get('Content-Length','0'))
             if not 0<n<=32768: raise ValueError('Ukuran permintaan tidak valid.')

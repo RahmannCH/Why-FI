@@ -44,7 +44,10 @@ class handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(data)
             return
-        return self._json(404, {"error": "Halaman tidak ditemukan."})
+        path = "/"
+        f = ROOT / "static" / "index.html"
+        data = f.read_bytes()
+        self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(data))); self.end_headers(); self.wfile.write(data); return
 
     def do_POST(self):
         try:
