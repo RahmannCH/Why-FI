@@ -25,13 +25,26 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def do_GET(self):
-        if self.path.startswith("/api/knowledge"):
+        path = self.path.split("?")[0]
+        if path.startswith("/api/knowledge"):
             return self._json(200, {**KB, "cases": CASES})
+        assets = {"/": "index.html", "/style.css": "style.css", "/app.js": "app.js", "/favicon.svg": "favicon.svg"}
+        if path in assets:
+            import mimetypes
+            f = ROOT / "static" / assets[path]
+            data = f.read_bytes()
+            typ = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
+            self.send_response(200)
+            self.send_header("Content-Type", typ + ("; charset=utf-8" if typ.startswith("text/") or f.suffix == ".js" else ""))
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            self.wfile.write(data)
+            return
         return self._json(404, {"error": "Halaman tidak ditemukan."})
 
     def do_POST(self):
-        if not self.path.startswith("/api/infer"):
-            return self._json(404, {"error": "Endpoint tidak ditemukan."})
         try:
             n = int(self.headers.get("Content-Length", "0"))
             if not 0 < n <= 32768:

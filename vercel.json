@@ -1,11 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    {"source": "/", "destination": "/static/index.html"},
-    {"source": "/style.css", "destination": "/static/style.css"},
-    {"source": "/app.js", "destination": "/static/app.js"},
-    {"source": "/favicon.svg", "destination": "/static/favicon.svg"},
     {"source": "/api/knowledge", "destination": "/api/index"},
-    {"source": "/api/infer", "destination": "/api/index"}
+    {"source": "/api/infer", "destination": "/api/index"},
+    {"source": "/", "destination": "/api/index"},
+    {"source": "/style.css", "destination": "/api/index"},
+    {"source": "/app.js", "destination": "/api/index"},
+    {"source": "/favicon.svg", "destination": "/api/index"}
   ]
 }
