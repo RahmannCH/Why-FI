@@ -52,7 +52,7 @@ class handler(BaseHTTPRequestHandler):
         from urllib.parse import urlparse, parse_qs
         parsed = urlparse(self.path)
         path = parse_qs(parsed.query).get("route", [parsed.path])[0]
-        if path != "/api/infer":
+        if path not in ("/api/infer", "/api/index"):
             return self._json(404, {"error": "Rute tidak ditemukan."})
         try:
             n = int(self.headers.get("Content-Length", "0"))
