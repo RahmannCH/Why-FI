@@ -18,7 +18,7 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(data)
     def json(self,status,payload): self.send_data(status,json.dumps(payload,ensure_ascii=False).encode(),'application/json; charset=utf-8')
     def do_GET(self):
-        path=self.path.split('?')[0]
+        from urllib.parse import urlparse,parse_qs; _u=urlparse(self.path); path=parse_qs(_u.query).get('route',[_u.path])[0]
         if path=='/api/knowledge': return self.json(200,{**KB,'cases':CASES})
         p=ROOT/'static'/ASSETS.get(path,'index.html'); typ=mimetypes.guess_type(p.name)[0] or 'application/octet-stream'
         self.send_data(200,p.read_bytes(),typ+('; charset=utf-8' if typ.startswith('text/') or p.suffix=='.js' else ''))
