@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640" role="img" aria-label="Banner Why-FI, sistem pakar diagnosis awal gangguan Wi-Fi">
+  <rect width="1600" height="640" fill="#faf6ec"/>
+  <g fill="none" stroke="#14532d" stroke-width="26" stroke-linecap="round">
+    <path d="M1150 430 A 260 260 0 0 1 1510 430"/>
+    <path d="M1210 470 A 180 180 0 0 1 1450 470" stroke="#eab308"/>
+    <path d="M1270 505 A 105 105 0 0 1 1390 505" stroke="#f97316"/>
+  </g>
+  <circle cx="1330" cy="540" r="26" fill="#14532d"/>
+  <text x="110" y="270" font-family="Segoe UI, Arial, sans-serif" font-size="118" font-weight="700" fill="#14532d">Why-FI</text>
+  <text x="114" y="350" font-family="Segoe UI, Arial, sans-serif" font-size="44" fill="#44403c">Wi-Fi bermasalah? Temukan alasannya.</text>
+  <text x="114" y="420" font-family="Segoe UI, Arial, sans-serif" font-size="34" fill="#78716c">Sistem pakar forward chaining dengan certainty factor</text>
+</svg>
